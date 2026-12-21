@@ -13,6 +13,7 @@ test:
 	$(RUN) ruff check --target-version py310 --select E4,E7,E9,F,I,UP .
 	$(RUN) ruff format --check .
 	$(RUN) python -m unittest discover tests
+	$(RUN) python boundaries.py
 	$(RUN) python verify.py
 	npm run format:check
 	npm test

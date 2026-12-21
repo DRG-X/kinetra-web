@@ -1,6 +1,7 @@
 """Build the separate KINETRA marketing preview and fixture demo."""
 
 import json
+import os
 import shutil
 from argparse import ArgumentParser
 from html import escape
@@ -11,6 +12,7 @@ from lens_core.diagnostics import health_report
 from lens_core.models import Snapshot
 from lens_core.rules import evaluate_snapshot
 
+from boundaries import check_output, origins
 from claims import check_performance, evidence_pages
 
 ROOT = Path(__file__).resolve().parent
@@ -187,6 +189,7 @@ def render_demo(output: Path) -> str:
 
 
 def main(output: Path = DIST, *, release_metadata: bool = False) -> None:
+    site, product = origins(os.environ)
     output.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "assets", output / "assets", dirs_exist_ok=True)
     shutil.copyfile(ROOT.parent / "roslens" / "install.sh", output / "install.sh")
@@ -288,11 +291,24 @@ def main(output: Path = DIST, *, release_metadata: bool = False) -> None:
     )
     for name, (title, body) in evidence_pages(pages).items():
         page_html = layout(title, name, body, release_metadata=release_metadata)
+        if release_metadata and site:
+            origin = (
+                site
+                if name in {"index.html", "contact.html", "blog.html", "article.html"}
+                else product
+            )
+            path = "" if name in {"index.html", "product.html"} else name
+            page_html = page_html.replace(
+                "</head>",
+                f'<meta property="og:url" content="{origin}/{path}">\n</head>',
+            )
         (output / name).write_text(page_html, encoding="utf-8")
     directive = "Allow" if release_metadata else "Disallow"
     (output / "robots.txt").write_text(
         f"User-agent: *\n{directive}: /\n", encoding="utf-8"
     )
+
+    check_output(output)
 
 
 if __name__ == "__main__":

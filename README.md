@@ -25,3 +25,14 @@ At `http://127.0.0.1:3000`, try the healthy graph and reliability mismatch. Chec
 The [workflow](.github/workflows/marketing-preview.yml) runs by manual dispatch on main or the explicit `[kinetra preview]` marker on a main push. Restrict the `site-review` environment to protected main and approved reviewers. Set `ROSLENS_SHA` and `INTERNAL_SHA` to the reviewed sibling commit IDs. Supply `SITE_INPUTS_READ` as an environment secret restricted to read-only contents for those two repositories in the same organization. The workflow checks out only the ledger from the internal working tree. No pull request event or deploy step is configured. Use included compute with paid overages blocked.
 
 Download the `kinetra-review` artifact within 14 days. Extract it and open `review/index.html` directly from disk. The archive contains the offline copy and browser captures. Hosting and publication require a separate founder decision.
+
+## Static build boundaries
+
+Keep the Python build so the fixture readers and evidence ledger remain the source of claims. Both origin settings are optional together for offline builds. For a local release metadata audit, set SITE_URL and PRODUCT_URL to bare HTTPS origins. The current preview remains a combined directory. Only reviewed release builds add Open Graph URLs. Relative links continue to work offline.
+
+```sh
+SITE_URL=https://example.org PRODUCT_URL=https://app.example.org \
+  uv run --project ../roslens --locked python build.py --release-metadata --output .audit/release
+```
+
+The combined JavaScript budget is 32 KiB uncompressed across all static modules. The original three modules use 23,934 bytes. The guard inspects all emitted files and names, including binary strings, and rejects source maps and restricted asset formats. A full Git checkout is required for the separate commit text, path and blob scan. The digest list covers only the specified terms and serves as a regression check. It cannot establish that imagery, compressed metadata or alternate wording is safe. Manually review assets and copy before distribution.

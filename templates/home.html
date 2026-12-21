@@ -1,0 +1,70 @@
+<section class="hero shell" aria-labelledby="intro">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="beacon" aria-hidden="true"></span>ROS 2 diagnostics</p>
+    <h1 id="intro">$product</h1>
+    <p class="lead">Trace faults through your robot’s live graph, recordings, and source code. All on your machine. [[WEB.7 M3.4 WEB.8 WEB.9]]</p>
+    <div class="actions">
+      <a class="button primary" href="product.html">Explore $product $arrow</a>
+      <a class="try" href="#demo">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 7.5 17 12l-7 4.5z" fill="currentColor"/>
+        </svg>Try the demo</a>
+    </div>
+  </div>
+  <figure class="stage" aria-label="Articulated robot arm illustration">
+    <div class="model">
+      <div class="ground"></div>
+      <img class="poster" src="assets/manipulator.png" width="1320" height="1140"
+        srcset="assets/manipulator-704.png 704w, assets/manipulator.png 1320w"
+        sizes="(max-width: 700px) 96vw, (max-width: 920px) 650px, 55vw"
+        alt="Industrial robot arm with a two-finger gripper" fetchpriority="high">
+      <canvas aria-hidden="true" width="880" height="760"></canvas>
+      <div class="guides" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <figcaption>
+      <span class="figure-label">Fig. 01 <span>/</span> Robotic arm</span>
+      <div class="controls">
+        <button hidden type="button" data-scan aria-pressed="false" aria-label="Scan view" title="Scan view">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55">
+            <path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M1 12h22"/>
+          </svg><span>Scan</span>
+        </button>
+        <button hidden type="button" data-pause aria-label="Pause motion" title="Pause motion">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+            <path class="pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/>
+            <path class="play" d="M6 4L20 12 6 20z"/>
+          </svg>
+        </button>
+      </div>
+    </figcaption>
+  </figure>
+  <a href="#demo" class="scroll">$arrow Scroll to explore</a>
+</section>
+<section id="demo" class="demo" aria-labelledby="demo-heading">
+  <div class="shell demo-layout">
+    <div class="story">
+      <p class="eyebrow">Interactive demo</p>
+      <h2 id="demo-heading">The topic is there.<br>Where’s the data?</h2>
+      <p>Two nodes can see the same topic and still fail to connect. Compare these recorded ROS 2 graphs to see how their reliability settings affect delivery. [[M0.4]]</p>
+      <a class="more" href="article.html">Read the diagnosis $arrow</a>
+    </div>
+    <div class="console">
+      <div class="modes" role="group" aria-label="Fixture scenario">
+        <button type="button" aria-pressed="true" data-scenario="fault">Reliability mismatch</button>
+        <button type="button" aria-pressed="false" data-scenario="healthy">Healthy graph</button>
+      </div>
+      <div id="fixture-evidence" data-captures="$captures" aria-live="polite" aria-atomic="true">
+        <p>Select a capture to inspect its endpoints.</p>
+      </div>
+      <noscript><p>The <a href="article.html">engineering note</a> covers the same finding without JavaScript.</p></noscript>
+    </div>
+  </div>
+</section>
+<section class="shell capture">
+  <div class="capture-heading">
+    <div><p class="eyebrow">Inside $product</p><h2>Inspect the graph.</h2></div>
+    <a href="docs.html" class="more">Read the quickstart $arrow</a>
+  </div>
+  $dashboard
+</section>

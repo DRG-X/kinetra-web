@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="$product by $company. Diagnose ROS 2 connections, inspect recordings and compare code with a running robot on your machine.">
+  $robots
+  <title>$title · $product · $company</title>
+  <link rel="icon" href="assets/kinetra.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script type="module" src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-head">
+    <div class="shell topbar">
+      $wordmark
+      <nav id="navigation" aria-label="Main navigation">$nav</nav>
+      <a class="button compact" href="contact.html">Early access $arrow</a>
+      <button type="button" hidden id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <main id="main">$context$body</main>
+  <footer>
+    <div class="shell bottom">
+      $wordmark
+      <nav aria-label="Site information">
+        <a href="privacy.html">Privacy and security</a><a href="evidence.html">Acceptance evidence</a>
+        <a href="changelog.html">Changelog</a><a href="contact.html">Contact</a>
+      </nav>
+      <a href="#main" class="back-top" aria-label="Back to top">$arrow</a>
+    </div>
+    <p class="shell notice">$product is a development and diagnostics tool. It is not a safety-critical monitor and never actuates a robot.<br>Not affiliated with or endorsed by Open Robotics.</p>
+  </footer>
+</body>
+</html>

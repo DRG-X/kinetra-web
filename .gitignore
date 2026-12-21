@@ -1,0 +1,9 @@
+/dist/
+/review/
+/screenshots/
+node_modules/
+test-results/
+playwright-report/
+.ruff_cache/
+__pycache__/
+.audit/

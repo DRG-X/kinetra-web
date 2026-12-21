@@ -1,0 +1,31 @@
+.PHONY: setup test browser audit
+
+UV ?= uv
+RUN = $(UV) run --project ../roslens --locked
+ROSLENS_CHROMIUM ?= $(shell command -v google-chrome || command -v chromium)
+export ROSLENS_CHROMIUM
+
+setup:
+	$(UV) sync --project ../roslens --locked
+	npm ci --ignore-scripts --no-audit --no-fund
+
+test:
+	$(RUN) ruff check --target-version py310 --select E4,E7,E9,F,I,UP .
+	$(RUN) ruff format --check .
+	$(RUN) python -m unittest discover tests
+	$(RUN) python verify.py
+	npm run format:check
+	npm test
+
+browser: test
+	test -x "$(ROSLENS_CHROMIUM)"
+	node portable.mjs
+	ROSLENS_MARKETING_TEST_CAPTURES="$(CURDIR)/screenshots" npm run test:browser
+
+audit:
+	test -x "$(ROSLENS_CHROMIUM)"
+	npm install --prefix .audit --ignore-scripts --no-audit --no-fund --save-exact lighthouse@13.6.0 puppeteer-core@25.19.0
+	$(RUN) python build.py --release-metadata --output .audit/release
+	$(RUN) python -c "from pathlib import Path; from verify import verify; verify(Path('.audit/release'), release_metadata=True)"
+	node tests/lighthouse.mjs .audit .audit/release index.html .audit/index.json
+	node tests/lighthouse.mjs .audit .audit/release recordings.html .audit/recordings.json

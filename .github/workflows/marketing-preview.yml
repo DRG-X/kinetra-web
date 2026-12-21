@@ -1,0 +1,73 @@
+name: Website review
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       contains(github.event.head_commit.message, '[kinetra preview]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: site-review
+    steps:
+      - name: Require reviewed inputs
+        env:
+          ROSLENS_SHA: ${{ vars.ROSLENS_SHA }}
+          INTERNAL_SHA: ${{ vars.INTERNAL_SHA }}
+        run: |
+          [[ "$ROSLENS_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$INTERNAL_SHA" =~ ^[a-f0-9]{40}$ ]]
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: kinetra-web
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ${{ github.repository_owner }}/roslens
+          ref: ${{ vars.ROSLENS_SHA }}
+          token: ${{ secrets.SITE_INPUTS_READ }}
+          path: roslens
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ${{ github.repository_owner }}/kinetra-internal
+          ref: ${{ vars.INTERNAL_SHA }}
+          token: ${{ secrets.SITE_INPUTS_READ }}
+          path: kinetra-internal
+          sparse-checkout: docs/ACCEPTANCE.md
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.13.9'
+          python-version: '3.12'
+          enable-cache: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify fixture evidence, links, browser behavior and accessibility
+        working-directory: kinetra-web
+        run: |
+          make setup
+          make browser
+      - name: Measure a separate release metadata build
+        working-directory: kinetra-web
+        run: make audit
+      - name: Save the offline bundle and captures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kinetra-review
+          path: |
+            kinetra-web/review
+            kinetra-web/screenshots
+          retention-days: 14
+          if-no-files-found: error

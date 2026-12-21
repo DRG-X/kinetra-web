@@ -189,6 +189,7 @@ def render_demo(output: Path) -> str:
 def main(output: Path = DIST, *, release_metadata: bool = False) -> None:
     output.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "assets", output / "assets", dirs_exist_ok=True)
+    shutil.copyfile(ROOT.parent / "roslens" / "install.sh", output / "install.sh")
     pages = {
         "index.html": ("ROS 2 diagnostics", home(render_demo(output))),
         "product.html": (

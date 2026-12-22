@@ -1,5 +1,6 @@
 """Build two private static trees. Never deploy or send a request."""
 
+import hashlib
 import json
 import os
 import re
@@ -90,7 +91,7 @@ def common():
         ),
         "press/": standard(
             "Press",
-            '<p>Kinetra builds instruments and augmentations. RosLens is a local diagnostics tool for ROS 2, in private beta. [[BETA.3 WEB.7]]</p><p><a href="/contact/">Prepare a press inquiry →</a></p>',
+            '<p>Kinetra builds instruments and augmentations. RosLens is a local diagnostics tool for ROS 2. We are preparing the private beta. [[BETA.3 WEB.7]]</p><p><a href="/contact/">Prepare a press inquiry →</a></p>',
         ),
         "security/": standard(
             "Security",
@@ -121,12 +122,17 @@ def common():
 def rule_pages():
     pages = {}
     items = []
+    approved = json.loads((SOURCE / "rule-excerpts.json").read_text())
     for path in sorted(RULES.glob("*.md")):
         if not re.fullmatch("[A-Z0-9]+-[0-9]{3}", path.stem):
             continue
         code = path.stem
         source = path.read_text().strip()
         title, paragraph, *_ = source.split("\n\n")
+        if hashlib.sha256(
+            (title + "\n\n" + paragraph).encode()
+        ).hexdigest() != approved.get(code):
+            raise ValueError(f"Reverify BETA.2 excerpt for {code}")
         name = title.removeprefix("# ").removeprefix(code).lstrip(" ·—:-")
         if not title.startswith("# " + code):
             raise ValueError(title)
@@ -207,7 +213,7 @@ def product(output):
         ),
         "pricing/": standard(
             "Free and Pro",
-            """<h2>Free</h2><p>Planned open-source local beta with all rules, CLI, TUI, VS Code and MCP. Bring-your-own-key model access is planned. [[BETA.3 M2.8 M2.3 M1.7 BETA.2]]</p><a class="jump" href="/roslens/install/">Read the quickstart ↗</a>
+            """<h2>Free</h2><p>Planned open-source local beta with all rules, CLI, TUI, VS Code and MCP. The local build supports reviewed provider requests with your own key. Compatible endpoints are experimental. [[BETA.7 BETA.3 M2.8 M2.3 M1.7 BETA.2]]</p><a class="jump" href="/roslens/install/">Read the quickstart ↗</a>
     <h2>Pro</h2><p>Interest list only. We’re exploring hosted model credits, team workspaces, shared reports and history, with SSO and audit logs later. No paid plan is available. [[BETA.3]]</p>"""
             + signup("pro")
             + '<p>Evaluating for a team? <a href="/contact/">Talk to us →</a></p>',

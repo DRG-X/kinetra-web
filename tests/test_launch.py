@@ -32,6 +32,15 @@ class Launch(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "BETA.2"):
                 launch.rule_pages()
 
+    def test_unreviewed_rule_text_fails_even_with_same_id(self):
+        with patch.object(launch, "RULES") as rules:
+            rule = rules.joinpath.return_value
+            rule.stem = "QOS-001"
+            rule.read_text.return_value = "# QOS-001 · Example\n\nAn unsupported claim."
+            rules.glob.return_value = [rule]
+            with self.assertRaisesRegex(ValueError, "excerpt for QOS-001"):
+                launch.rule_pages()
+
     def test_evidence_is_required(self):
         pages = launch.company()
         self.assertIn("/assets/captures/findings-dark.png", pages[""][1])

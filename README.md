@@ -56,3 +56,7 @@ SITE_URL=https://example.org PRODUCT_URL=https://app.example.org \
 ```
 
 The combined JavaScript budget is 32 KiB uncompressed across all static modules. The original three modules use 23,934 bytes. The guard inspects all emitted files and names, including binary strings, and rejects source maps and restricted asset formats. A full Git checkout is required for the separate commit text, path and blob scan. The digest list covers only the specified terms and serves as a regression check. It cannot establish that imagery, compressed metadata or alternate wording is safe. Manually review assets and copy before distribution.
+
+### Catalog review
+
+The launch build checks each displayed rule heading and introductory paragraph against the SHA-256 digest in `launch/rule-excerpts.json`. Compare changed text with the corresponding rule implementation, fixtures and known limits. Record that review in BETA.2 before updating the entry. An unchanged rule count alone is insufficient. The check covers excerpt provenance. A human still needs to review the surrounding editorial copy against each passing evidence row.

@@ -1,0 +1,37 @@
+<section class="wrap opening">
+  <div><p class="label">RosLens &nbsp; / &nbsp; ROS 2 diagnostics</p>
+    <h1>The topic is there.<br>Where’s the data?</h1>
+    <div class="terminal"><span aria-hidden="true">❯</span><code>ros2 topic echo /fixture_qos</code><b aria-hidden="true"></b></div>
+    <p>Both endpoints are visible. One offers best effort. The other requires reliable delivery. See why they can’t connect. [[M0.4]]</p>
+    <div class="cta"><a class="jump" href="#demo">Trace the fault ↓</a><a href="@product/roslens/install/">Run locally ↗</a></div>
+  </div>
+  $stage
+</section>
+<section class="wrap scene"><p class="label">Where the hours go</p><h2>Start with the symptom.</h2>
+<div class="families">$families</div>
+<p>Explore the <a href="@product/rules/">80 diagnostic rule pages</a>. [[BETA.2]]</p></section>
+<section class="wrap scene split"><h2>Keep the tools you know.</h2><div>
+<p><a href="https://github.com/ros-visualization/rqt_graph/blob/d5ad34bdc7e621071b1bffe55289ab998b0c3238/src/rqt_graph/ros_graph.py">rqt_graph</a> maps connections.
+<a href="https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2doctor/ros2doctor/api/qos_compatibility.py">ros2doctor</a> checks compatibility between endpoint pairs.
+<a href="https://github.com/ros2/rosbag2/tree/12b5e8ba4eb5665501a16f0d9e050552a1149f56">rosbag2</a> captures messages for later analysis.</p>
+<p>RosLens lets you inspect the observed policies beside a diagnosis, reproduce it from a saved graph and compare supported endpoints with Python or C++ declarations. [[M0.4 WEB.7 WEB.8]]</p></div></section>
+<section class="wrap scene"><p class="label">How a finding reaches you</p><h2>Follow the observation.</h2>
+<div class="pathway"><span>ROS 2 graph</span><i>→</i><span>Agent</span><i>→</i><span>Local server</span><i>→</i><span>Dashboard · CLI · TUI · VS Code · MCP</span></div>
+<p>The observer reads the graph. The local server evaluates the evidence. Inspect a finding at your desk or in a terminal over SSH. [[M0.3 WEB.7 M2.8 M2.3 M1.7]]</p></section>
+$demo
+<section class="wrap scene"><p class="label">Endpoint evidence</p><h2>Compare the offer and the request.</h2>
+$first
+<div class="split evidence"><div><h3>Where the link breaks</h3><p>Follow the graph from the publisher to the subscriber. Check that the message types agree before changing reliability. [[WEB.7 M0.4]]</p></div><div><h3>Ask from your editor</h3><p>Connect a coding agent with <code>roslens mcp</code>. Ask it to inspect the observed endpoints and cite the finding behind its answer. [[M1.7 BETA.1]]</p></div></div>
+$second
+<div class="boundary"><h3>Local Copilot · QOS-001</h3><p>The publisher offers BEST_EFFORT. The subscriber requests RELIABLE. Local Copilot cites the recorded endpoint evidence behind that mismatch. [[BETA.5]]</p><a href="#demo">Compare the recorded endpoints ↑</a></div>
+</section>
+<section class="wrap scene split"><h2>Keep the evidence local.</h2><div><p>Deterministic checks work offline. The server listens on loopback by default. [[M1.8 WEB.9]]</p>
+<div class="boundary"><b>Local</b> Graph → rules → finding<br><b>Optional</b> Reviewed request → provider</div>
+<p>Review any external client’s data policy before connecting it. <a href="@product/privacy/">Read the privacy notes</a>. [[WEB.9]]</p></div></section>
+<section class="wrap scene" id="install"><p class="label">Get started</p><h2>Try a recorded graph.</h2>$install</section>
+<section class="wrap scene"><p class="label">Questions</p><h2>Before you connect a robot.</h2>
+<details open><summary>Do I need a robot?</summary><p>No. The Linux wheel demo includes a healthy graph and a recorded reliability mismatch. [[BETA.1]]</p></details>
+<details open><summary>What does it cost?</summary><p>The local beta is planned as free and open source. Pro is an interest list only. [[BETA.3]] <a href="@product/pricing/">Compare plans</a>.</p></details>
+<details open><summary>Can I rely on it for safety?</summary><p>No. RosLens is for development and diagnostics. It never actuates a robot. Measuring subscriptions requires receiving their messages. [[WEB.7]]</p></details>
+<a href="@product/roslens/install/" class="jump">Open the quickstart ↗</a>
+</section>

@@ -15,6 +15,8 @@ test:
 	$(RUN) python -m unittest discover tests
 	$(RUN) python boundaries.py
 	$(RUN) python verify.py
+	$(RUN) python launch.py
+	node --test worker/*.test.mjs
 	npm run format:check
 	npm test
 
@@ -24,9 +26,13 @@ browser: test
 	ROSLENS_MARKETING_TEST_CAPTURES="$(CURDIR)/screenshots" npm run test:browser
 
 audit:
+	@echo Measuring offline release metadata on dedicated test origins
 	test -x "$(ROSLENS_CHROMIUM)"
 	npm install --prefix .audit --ignore-scripts --no-audit --no-fund --save-exact lighthouse@13.6.0 puppeteer-core@25.19.0
 	$(RUN) python build.py --release-metadata --output .audit/release
 	$(RUN) python -c "from pathlib import Path; from verify import verify; verify(Path('.audit/release'), release_metadata=True)"
 	node tests/lighthouse.mjs .audit .audit/release index.html .audit/index.json
 	node tests/lighthouse.mjs .audit .audit/release recordings.html .audit/recordings.json
+	SITE_URL=https://kinetra.example PRODUCT_URL=https://roslens.example $(RUN) python -c 'import launch; launch.OUT=launch.ROOT/".audit/dual"; launch.main()'
+	node tests/lighthouse.mjs .audit .audit/dual/company index.html .audit/company.json
+	node tests/lighthouse.mjs .audit .audit/dual/product index.html .audit/product.json

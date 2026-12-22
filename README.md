@@ -1,4 +1,24 @@
-# KINETRA website for RosLens
+# Kinetra and RosLens private sites
+
+## Decision 01 · Shared Python build
+
+Keep Python because it can consume the same typed recorded fixtures, rule documentation and acceptance ledger as the product. The static pages share templates, Geist and CSS. CSS view timelines cover scene entries and the data path. The product hero alone imports a mesh renderer with Three.js damping. This keeps emitted JavaScript below 32,768 uncompressed bytes per site. Preserve the original single-site preview as a separate regression fixture.
+
+Run `make setup`, then `make test`. Serve the two generated, non-indexable preview trees in separate terminals.
+
+```sh
+python3 -m http.server 4173 --bind 127.0.0.1 --directory sites/company
+python3 -m http.server 4174 --bind 127.0.0.1 --directory sites/product
+```
+
+The launch generator reads SITE_URL and PRODUCT_URL only as a pair of distinct HTTPS origins. Leave both unset for preview. A paired build emits canonical and sitemap metadata, uses a fixture screenshot for Open Graph and enables indexing. It does not upload anything. `make audit` uses reserved example domains in a separate tree. The Lighthouse harness serves robots.txt on loopback so Chromium’s own resource loader reaches the generated file.
+
+`make browser` checks both trees, including every generated rule, scripted and script-free interactions, reduced motion and responsive captures. Browser tests intercept traffic locally and apply the generated CSP. `make test` also enforces full history and static file restrictions, the script budget, evidence references, links and Worker tests. For any copy changes, compare each capability and number with the cited passing criteria. Editorial intent and planned options are separate from product availability. The software checkout is the source for all rule descriptions. Reconfirm BETA.2 whenever changing the catalog.
+
+Cloudflare Pages is the proposed host for the two independent outputs. Use private previews with access control, review _headers and configure the Worker separately following [the inactive waitlist plan](worker/README.md). Both signup and deletion are locked in preview. Review legal copy, the controller contact and live delivery before changing that. No analytics runs now. The proposed cookieless option is Cloudflare Web Analytics following privacy review and a deliberate CSP revision. A hosting dashboard must not inject scripts automatically. No credentials or private evidence logs belong in site output.
+
+## Original single-site review
+
 
 The site renders a local demonstration from two ROS 2 graph captures. The illustrative arm runs independently of the diagnostic data and has no connection to a physical robot. The company and product names live in [build.py](build.py). Screenshots retain the application branding from the recorded builds.
 
@@ -28,7 +48,7 @@ Download the `kinetra-review` artifact within 14 days. Extract it and open `revi
 
 ## Static build boundaries
 
-Keep the Python build so the fixture readers and evidence ledger remain the source of claims. Both origin settings are optional together for offline builds. For a local release metadata audit, set SITE_URL and PRODUCT_URL to bare HTTPS origins. The current preview remains a combined directory. Only reviewed release builds add Open Graph URLs. Relative links continue to work offline.
+Keep the Python build so the fixture readers and evidence ledger remain the source of claims. Both origin settings are optional together for offline builds. For a local release metadata audit, set SITE_URL and PRODUCT_URL to bare HTTPS origins. The legacy build remains a combined directory. Only reviewed release builds add Open Graph URLs. Relative links continue to work offline.
 
 ```sh
 SITE_URL=https://example.org PRODUCT_URL=https://app.example.org \

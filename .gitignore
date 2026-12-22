@@ -7,3 +7,6 @@ playwright-report/
 .ruff_cache/
 __pycache__/
 .audit/
+
+/sites/
+/.audit*.log

@@ -1,0 +1,11 @@
+<p>Private Linux beta. Start from a reviewed checkout with Make, Python 3.12, uv and Node.js 24. For prebuilt options, use verified local artifacts only. Distribution is pending. [[BETA.1 BETA.3]]</p>
+<div class="install-options">
+<section><h3>From source</h3><pre><code>make setup
+npm run build --prefix packages/web
+uv run --locked roslens demo</code></pre></section>
+<section><h3>pipx</h3><p>In a directory with one reviewed RosLens wheel, check its checksum against the authenticated release manifest first.</p><pre><code>pipx install ./roslens-*.whl
+roslens demo</code></pre></section>
+<section><h3>Docker</h3><p>Proposed smoke check only. This image is unpublished and the command is unverified. Use only after independently validating a local image tagged roslens:local.</p><pre><code>docker run --pull never --rm --network none roslens:local --help</code></pre></section>
+<section><h3>VS Code</h3><p>Save the verified extension package locally as roslens.vsix. A previous private build installed in VS Code. [[BETA.6]]</p><pre><code>code --install-extension ./roslens.vsix</code></pre></section>
+<section><h3>roslens demo</h3><p>After installation, start the recorded demo. Switch from the reliability finding to the healthy capture. Stop with Ctrl+C. [[BETA.1]]</p><pre><code>roslens demo</code></pre></section>
+</div>

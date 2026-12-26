@@ -1,0 +1,53 @@
+name: Website qualification
+
+on:
+  push:
+    branches: [launch/kbeacon-qualification]
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    if: contains(github.event.head_commit.message, '[kinatrel qualify]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: kinetra-web
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: DRG-X/kbeacon
+          ref: 4028314150738181edc35000cfa796f7833792b9
+          path: roslens
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          version: '0.13.9'
+          python-version: '3.12'
+          enable-cache: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Build test inputs from public presentation copy
+        run: |
+          mkdir -p kinetra-internal/docs
+          cp kinetra-web/tests/public-qualification-claims.md kinetra-internal/docs/ACCEPTANCE.md
+      - name: Install locked build dependencies
+        working-directory: kinetra-web
+        run: make setup
+      - name: Run the website browser and accessibility suite
+        working-directory: kinetra-web
+        run: make browser
+      - name: Measure the production-shaped site
+        if: ${{ !cancelled() }}
+        working-directory: kinetra-web
+        run: make audit
+      - name: Check build dependencies for advisories
+        if: ${{ !cancelled() }}
+        working-directory: kinetra-web
+        run: npm audit --package-lock-only --audit-level=high

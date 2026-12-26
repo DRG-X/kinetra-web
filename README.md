@@ -21,6 +21,8 @@ From reviewed sibling revisions, run `make setup` followed by `make test` and `m
 
 The build defaults to preview. For production, supply the settings documented in the [launch readiness record](../LAUNCH_READINESS.md). Confirm that the versioned GitHub release and both signature bundles are available before approving indexing or domain promotion. Reserve the Cloudflare Worker for a separately reviewed mail launch. The public website uses no signup, analytics, runtime database or server credentials.
 
+The read-only qualification workflow on `launch/kbeacon-qualification` uses only a public product revision and the copy already visible in generated pages. Its `[kinatrel qualify]` marker runs Playwright, Lighthouse and the dependency audit without checking out the internal ledger or deploying anything. It uses reserved test origins. The protected website review workflow and actual release builds still use the reviewed ledger.
+
 ## Original single-site review
 
 The site renders a local demonstration from two ROS 2 graph captures. The illustrative arm runs independently of the diagnostic data and has no connection to a physical robot. The company and product names live in [build.py](build.py). The launch screenshots use the recorded fixtures and the product screenshot tool in a disposable build with the OpenAPI title set to KBeacon API. The preview uses the existing lens command. The sibling software checkout and historical artifacts retain their original identifiers.

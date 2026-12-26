@@ -1,4 +1,4 @@
-# KINETRA website verification
+# Kinatrel website verification
 
 [Private Chrome run](https://github.com/DRG-X/roslens/actions/runs/50791274165/job/156741838521) · [Desktop](marketing-1440.webp) · [Tablet](marketing-768.webp) · [Phone](marketing-390.webp) · [Scan view](marketing-scan.webp)
 

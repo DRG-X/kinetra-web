@@ -1,3 +1,5 @@
+import "./interactions.mjs";
+
 const pause = document.querySelector("[data-pause]");
 const sync = () => {
   pause.textContent = pause.hasAttribute("data-play")

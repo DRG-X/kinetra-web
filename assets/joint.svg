@@ -1,16 +1,16 @@
-<svg width="920" height="680" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 920 680">
+<svg role="img" aria-label="KineX-01 conceptual joint" width="920" height="680" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 920 680">
   <title>Kinex 01 · conceptual joint study</title>
   <defs>
     <radialGradient id="halo">
-      <stop stop-color="#26473e"/><stop offset="1" stop-color="#090b0c" stop-opacity="0"/>
+      <stop stop-color="#1b2960"/><stop offset="1" stop-color="#090b0c" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="rim" x2=".84" y2="1">
-      <stop stop-color="#0e1315"/><stop offset=".19" stop-color="#d4e7df"/>
+      <stop stop-color="#0e1315"/><stop offset=".19" stop-color="#d9e1f7"/>
       <stop offset=".28" stop-color="#566461"/><stop offset=".52" stop-color="#1b2022"/>
       <stop offset=".86" stop-color="#050606"/><stop offset="1" stop-color="#668579"/>
     </linearGradient>
     <linearGradient id="barrel" x2="0" y2="1">
-      <stop stop-color="#8eaaa2"/><stop offset=".03" stop-color="#272f2f"/>
+      <stop stop-color="#8996af"/><stop offset=".03" stop-color="#272f2f"/>
       <stop offset=".16" stop-color="#0c1011"/><stop offset=".32" stop-color="#293232"/>
       <stop offset=".48" stop-color="#111819"/><stop offset=".77" stop-color="#030506"/>
       <stop offset="1" stop-color="#141917"/>
@@ -20,8 +20,8 @@
       <stop offset=".78" stop-color="#060809"/><stop offset="1" stop-color="#0f1314"/>
     </linearGradient>
     <linearGradient id="light" x2=".85" y2="1">
-      <stop stop-color="#dafff1"/><stop offset=".28" stop-color="#78efbf"/>
-      <stop offset=".67" stop-color="#276951"/><stop offset="1" stop-color="#103a30"/>
+      <stop stop-color="#e0ebff"/><stop offset=".28" stop-color="#6c9bff"/>
+      <stop offset=".67" stop-color="#263e9e"/><stop offset="1" stop-color="#0d2059"/>
     </linearGradient>
     <radialGradient id="fade">
       <stop offset=".55" stop-color="#090b0c" stop-opacity="0"/>
@@ -60,7 +60,7 @@
     <use xlink:href="#fin" x="70"/>
     <path d="M0 -224H61a162 224 0 1 1 0 448H0Z" fill="url(#barrel)"/>
     <use xlink:href="#disc" x="26"/>
-    <ellipse cx="17" rx="162" ry="224" fill="none" stroke="#5cf1b9" stroke-width="9" filter="url(#glow)"/>
+    <ellipse cx="17" rx="162" ry="224" fill="none" stroke="#4764ff" stroke-width="9" filter="url(#glow)"/>
     <ellipse cx="17" rx="162" ry="224" fill="none" stroke="url(#light)" stroke-width="4"/>
     <path d="M0 -224H13a162 224 0 1 1 0 448H0Z" fill="url(#barrel)"/>
     <use xlink:href="#disc"/>
@@ -72,7 +72,7 @@
       <circle r="169" fill="#030607" stroke="url(#rim)" stroke-width="7"/>
       <circle r="154" fill="none" stroke="url(#rim)" stroke-width="12" stroke-dasharray="3 3.72"/>
       <circle r="142" fill="#101515" stroke="url(#rim)" stroke-width="2"/>
-      <circle r="135" fill="none" stroke="#67f3b4" stroke-width="7" filter="url(#glow)"/>
+      <circle r="135" fill="none" stroke="#4969ff" stroke-width="7" filter="url(#glow)"/>
       <circle r="135" fill="#05090a" stroke="url(#light)" stroke-width="2.5"/>
       <circle r="122" fill="url(#face)" stroke="url(#rim)" stroke-width="6"/>
       <circle r="112" fill="none" stroke="#030505" stroke-width="3"/>
@@ -80,7 +80,11 @@
       <circle r="88" fill="url(#rim)"/><circle r="85" fill="url(#face)"/>
       <circle r="76" fill="#040607"/><circle r="68" fill="#080e0e" stroke="url(#rim)" stroke-width="1.8"/>
       <circle r="56" fill="#010405" stroke="#14201d" stroke-width="4"/>
-      <path d="M-35 -145h70l-8 8h-53z" fill="#9fffd5"/>
+      <g id="encoder">
+        <circle r="135" fill="none" stroke="#819fff" stroke-width="3" stroke-dasharray="125 725" transform="rotate(-90)"/>
+        <path d="M-35 -145h70l-8 8h-53z" fill="#a3c2ff"/>
+        <path d="M0 -136v18" stroke="#a3c2ff" stroke-width="3"/>
+      </g>
     </g>
   </g>
   <rect width="920" height="680" fill="url(#fade)"/>

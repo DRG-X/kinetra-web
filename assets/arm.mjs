@@ -242,6 +242,7 @@ const fragmentSource = `
   varying float height;
   uniform float sweep;
   uniform bool edges;
+  uniform vec3 accent;
   void main() {
     vec3 n = normalize(surface);
     float light = max(0.0, dot(n, vec3(-0.38, 0.84, 0.38)));
@@ -254,7 +255,7 @@ const fragmentSource = `
     float value = 4.0 + paint * (0.18 + light * 0.89) + spec * (paint < 30.0 ? 0.22 : 1.0);
     float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));
     vec3 color = (vec3(min(240.0, value) + 11.0 * (grain - 0.5)) + vec3(0.0, 2.0, 3.0)) / 255.0;
-    if (paint < 0.0) color = vec3(1.0, 0.18 + light * 0.22, 0.058);
+    if (paint < 0.0) color = accent + vec3(0., light * .22, 0.);
     if (edges) {
       if (height > sweep) discard;
       color = vec3(0.15, 0.17, 0.19);
@@ -281,6 +282,8 @@ function renderer(gl) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
+  const accent = gl.canvas.closest('.film') ? [0.06, 0.18, 1] : [1, 0.18, 0.058];
+  gl.uniform3fv(gl.getUniformLocation(program, 'accent'), accent);
 
   const buffer = (target, data) => {
     const id = gl.createBuffer();
@@ -348,10 +351,10 @@ export function mountArm(stage, motion, setPaused) {
     if (gl) return;
     gl = canvas.getContext('webgl', {
       antialias: true, alpha: true, powerPreference: 'low-power',
-      failIfMajorPerformanceCaveat: automatic,
+      failIfMajorPerformanceCaveat: automatic && !stage.closest('.film'),
     });
     if (gl) draw = renderer(gl);
-    else if (automatic) setPaused(true);
+    else if (automatic && !stage.closest('.film')) setPaused(true);
     else stage.classList.add('static-model');
   }
   const request = () => {

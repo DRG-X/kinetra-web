@@ -87,11 +87,11 @@ def common():
             build.ARTICLE.replace("index.html#demo", "@product/#demo"),
         ),
         "contact/": standard(
-            "Contact Kinetra", build.CONTACT.replace("{{product}}", "KBeacon")
+            "Contact Kinatrel", build.CONTACT.replace("{{product}}", "KBeacon")
         ),
         "press/": standard(
             "Press",
-            '<p>Kinetra builds instruments and augmentations. KBeacon is a local diagnostics tool for ROS 2. We are preparing the private beta. [[BETA.3 WEB.7]]</p><p><a href="/contact/">Prepare a press inquiry →</a></p>',
+            '<p>Kinatrel builds instruments and augmentations. KBeacon is a local diagnostics tool for ROS 2. We are preparing the private beta. [[BETA.3 WEB.7]]</p><p><a href="/contact/">Prepare a press inquiry →</a></p>',
         ),
         "security/": standard(
             "Security",
@@ -103,12 +103,12 @@ def common():
         ),
         "trademarks/": standard(
             "Trademarks",
-            "<p>Kinetra, KBeacon and Kinex 01 identify Kinetra’s work. Use descriptive references without implying endorsement. The planned Apache-2.0 license does not grant permission to use these marks for branding. [[BETA.3]]</p><p>ROS and related marks belong to their respective owners. Kinetra is independent of Open Robotics.</p>",
+            "<p>Kinatrel, KBeacon and Kinex 01 identify Kinatrel’s work. Use descriptive references without implying endorsement. The planned Apache-2.0 license does not grant permission to use these marks for branding. [[BETA.3]]</p><p>ROS and related marks belong to their respective owners. Kinatrel is independent of Open Robotics.</p>",
         ),
         "privacy/": standard(
             "Privacy",
             """<h2>Website</h2><p>Private preview. No analytics, tracking cookies or third-party scripts. Your contact draft stays in this browser. The hosting provider may process connection data to deliver and protect the site. [[WEB.9]]</p>
-    <h2>Notice lists</h2><p>Collection is off. If activated, Kinetra will use your email to confirm your choice and send the notices you select. Our hosting and email processors will handle delivery. We will record your email, selected list, time and consent wording version. Unconfirmed requests expire after 24 hours and are removed on the next cleanup. Confirmed entries remain until you unsubscribe, request deletion or the list closes.</p><p>Each update will include an unsubscribe link. Request deletion across all lists below. A verified channel for access, correction and complaints is pending.</p>"""
+    <h2>Notice lists</h2><p>Collection is off. If activated, Kinatrel will use your email to confirm your choice and send the notices you select. Our hosting and email processors will handle delivery. We will record your email, selected list, time and consent wording version. Unconfirmed requests expire after 24 hours and are removed on the next cleanup. Confirmed entries remain until you unsubscribe, request deletion or the list closes.</p><p>Each update will include an unsubscribe link. Request deletion across all lists below. A verified channel for access, correction and complaints is pending.</p>"""
             + signup("delete")
             + """<h2>Local product</h2><p>The dashboard starts on loopback. Deterministic analysis works offline. Measurements can receive message contents. Protect files, topic names and graph metadata. Review what an external client or model provider may transmit before enabling it. [[M1.8 WEB.9]]</p>""",
         ),
@@ -232,14 +232,11 @@ def product(output):
 
 
 def company():
-    stage = arm_stage(build.home("")).replace('fetchpriority="high"', 'loading="lazy"')
     joint = '<img class="joint" src="/assets/joint.svg" width="920" height="680" alt="Concept illustration of a robotic joint with a glowing encoder ring">'
     return {
         "": (
-            "Kinetra",
-            template(
-                "company", dashboard=capture("findings"), stage=stage, joint=joint
-            ),
+            build.COMPANY,
+            template("company", dashboard=capture("findings"), joint=joint),
         ),
         "kinex/": standard(
             "KINEX 01 — in development",
@@ -260,22 +257,23 @@ def render(brand, addresses, release):
     dest = OUT / brand
     base = addresses[brand]
     company_page = brand == "company"
-    brandname = "Kinetra" if company_page else build.PRODUCT_NAME
+    brandname = build.COMPANY if company_page else build.PRODUCT_NAME
     assets = dest / "assets"
     assets.mkdir(parents=True)
     for item in [
         "geist.woff2",
         "geist-license.txt",
-        "kinetra.svg",
+        "kinatrel.svg",
         "site.css",
-        "site.js",
-        "draft.mjs",
         "favicon.png",
         "manipulator.png",
         "manipulator-704.png",
     ] + (["joint.svg"] if company_page else []):
         shutil.copy(ROOT / "assets" / item, assets / item)
-    for item in ["launch.js", "launch.css"]:
+    if company_page:
+        for item in ["sequence.css", "field.webp"]:
+            shutil.copy(SOURCE / item, assets / item)
+    for item in ["launch.css", "react-bits-license.txt"]:
         shutil.copy(SOURCE / item, assets / item)
     for which in ["findings"] if company_page else ["findings", "graph"]:
         name = re.search('src="/assets/([^"]+)"', capture(which))[1]
@@ -305,7 +303,7 @@ def render(brand, addresses, release):
             base + "/" + ("" if not company_page and route == "kbeacon/" else route)
         )
         description = (
-            "Extending what a person can do in the physical world."
+            "Kinatrel builds instruments and augmentations to extend human capability in the physical world."
             if company_page
             else "Trace a recorded ROS 2 reliability mismatch from topic to endpoint policies."
         )
@@ -334,15 +332,31 @@ def render(brand, addresses, release):
         logo = (
             f'<a href="/" class="mark"><span aria-hidden="true"></span>{brandname}</a>'
         )
+        opening = ""
+        if company_page and not route:
+            stage = arm_stage(build.home("")).replace(
+                'fetchpriority="high"', 'loading="lazy"'
+            )
+            joint = (ROOT / "assets/joint.svg").read_text()
+            opening = template("sequence", stage=stage, joint=joint)
+
         document = template(
             "layout",
+            opening=opening,
+            sequence='<link rel="stylesheet" href="/assets/sequence.css"><script type="module" src="/assets/sequence.mjs"></script>'
+            if opening
+            else "",
+            motion=""
+            if opening
+            else '<button type="button" class="motion" data-pause hidden>Pause motion</button>',
             brand=brand,
+            site_name=brandname,
             title=escape(title + (" · " + brandname if route else "")),
             description=escape(description),
             logo=logo,
             meta=meta,
             body=body,
-            footer="Kinetra" if company_page else "A Kinetra product",
+            footer=build.COMPANY if company_page else f"A {build.COMPANY} product",
             navigation=anchors(NAV[brand]),
             links=anchors(links),
         )

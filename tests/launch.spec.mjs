@@ -146,7 +146,7 @@ test("script-free comparison, commands and poster", async ({ browser }) => {
   await context.close();
 });
 
-test("Kinetra shows the arm in the mission and the joint on both Kinex surfaces", async ({
+test("Kinatrel shows the arm in the mission and the joint on both Kinex surfaces", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -170,4 +170,181 @@ test("Kinetra shows the arm in the mission and the joint on both Kinex surfaces"
   await expect(page.locator('input[name="list"]')).toHaveValue(
     "kbeacon-updates",
   );
+});
+
+test("the opening hands off to product navigation and reverses on scroll", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4173/");
+  const header = page.locator(".site-head");
+  const arm = page.locator(".stage");
+  const motion = page.locator("[data-pause]");
+  const next = page.locator(".advance");
+  await expect(header).not.toBeInViewport();
+  await expect(arm).toBeHidden();
+  await next.click();
+  await expect(arm).toBeInViewport();
+  await expect(page.locator(".mechanics .message")).toHaveCSS("opacity", "1");
+  await expect(header).not.toBeInViewport();
+  await page.mouse.move(250, 370);
+  await arm.locator("[data-scan]").click();
+  await expect(arm).toHaveClass(/scanning/);
+  // Use the visible button coordinates so Playwright's automatic centering
+  // doesn't move the sticky scene before the click.
+  const box = await motion.boundingBox();
+  await page.mouse.click(box.x + box.width - 20, box.y + 20);
+  await expect(page.locator("#mission")).not.toHaveClass(/rolling/);
+  await expect(motion).toBeInViewport();
+  await expect(motion).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#mission")).toHaveClass(/rolling/);
+  await expect(next).toHaveAttribute("href", "#augmentation");
+  await next.click();
+  await expect(page.locator(".reach .message")).toHaveCSS("opacity", "1");
+  await expect(header).not.toBeInViewport();
+  await page.evaluate(axe);
+  const contrast = await page.evaluate(async () => {
+    const result = await window.axe.run({ runOnly: ["color-contrast"] });
+    return result.violations.map((v) => v.nodes.map((n) => n.target));
+  });
+  expect(contrast).toEqual([]);
+  await next.click();
+  await expect(header).toBeInViewport();
+  await expect(page.locator("#instruments h2")).toBeInViewport();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await expect(next).toHaveAttribute("href", "#arm");
+  await expect(header).not.toBeInViewport();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("#mission")).not.toHaveClass(/rolling/);
+  await expect(page.locator(".field")).not.toHaveClass(/live/);
+});
+
+test("the story works without WebGL on touch screens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto("http://127.0.0.1:4173/");
+  await expect(page.locator(".field img")).toBeVisible();
+  await page.locator(".advance").click();
+  await expect(page.locator(".stage")).toHaveClass(/static-model/);
+  await expect(page.locator(".stage .poster")).toBeInViewport();
+  await page.locator("[data-scan]").click();
+  await expect(page.locator(".stage")).toHaveClass(/scanning/);
+  await page.goto("http://127.0.0.1:4173/#instruments");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.locator("#navigation")).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#menu")).toBeFocused();
+});
+
+test("Kinatrel keeps one accessible wordmark and stationary hit areas during pointer motion", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4173/");
+  await expect(page).toHaveTitle("Kinatrel");
+  const title = page.getByRole("heading", { name: "Kinatrel", exact: true });
+  const letters = title.locator(".letter");
+  await expect(letters).toHaveCount(8);
+  const original = await title.boundingBox();
+  const a = letters.nth(3);
+  await a.hover();
+  await expect
+    .poll(() => a.evaluate((el) => parseFloat(getComputedStyle(el).fontWeight)))
+    .toBeGreaterThan(850);
+  await expect
+    .poll(() =>
+      a
+        .locator("span")
+        .evaluate((el) => parseFloat(getComputedStyle(el).scale.split(" ")[1])),
+    )
+    .toBeGreaterThan(1.25);
+  await expect(letters.last()).toHaveCSS("font-weight", "520");
+  expect(await title.boundingBox()).toEqual(original);
+  await page.mouse.move(5, 5);
+  await expect(a).toHaveCSS("font-weight", "520");
+  await page.evaluate(() =>
+    document
+      .querySelector("#instruments")
+      .scrollIntoView({ behavior: "instant" }),
+  );
+  const brand = page
+    .getByRole("banner")
+    .getByRole("link", { name: "Kinatrel", exact: true });
+  await expect(brand).toBeInViewport();
+  const nav = page.locator("#navigation a").first();
+  const bounds = await nav.boundingBox();
+  await page.mouse.move(bounds.x + 4, bounds.y + bounds.height / 2);
+  await expect
+    .poll(() =>
+      nav
+        .locator("span")
+        .evaluate((el) => parseFloat(getComputedStyle(el).translate)),
+    )
+    .toBeLessThan(-1);
+  expect(await nav.boundingBox()).toEqual(bounds);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(nav.locator("span")).toHaveCSS("translate", "none");
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await a.hover();
+  await expect(a).toHaveCSS("font-weight", "520");
+  await expect(title).toHaveText("Kinatrel");
+});
+
+test("ambient water responds in empty space, settles and respects motion controls", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4173/");
+  await expect(page.locator("h1 .letter")).toHaveCount(8);
+  const canvas = page.locator(".film > .wake");
+  const sweep = async () => {
+    await page.mouse.move(140, 154);
+    await page.mouse.move(430, 170, { steps: 6 });
+  };
+  await sweep();
+  await expect(canvas).toHaveCSS("pointer-events", "none");
+  await expect(canvas).toHaveAttribute("aria-hidden", "true");
+  await expect
+    .poll(() =>
+      canvas.evaluate((element) => {
+        const { data } = element
+          .getContext("2d")
+          .getImageData(0, 0, element.width, element.height);
+        return data.some((value, i) => i % 4 === 3 && value > 5);
+      }),
+    )
+    .toBe(true);
+  await expect(canvas).toHaveCount(0);
+  await sweep();
+  await expect(canvas).toBeAttached();
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  await sweep();
+  await expect(page.locator(".wake")).toHaveCount(0);
+  await page.getByRole("button", { name: "Play motion" }).click();
+  await sweep();
+  await expect(canvas).toBeAttached();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await sweep();
+  await expect(page.locator(".wake")).toHaveCount(0);
+});
+
+test("product heading keeps its name and line breaks while the letters respond", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4174/");
+  const title = page.getByRole("heading", {
+    name: "The topic is there. Where’s the data?",
+    exact: true,
+  });
+  const letter = title.locator(".letter").nth(4);
+  await expect(letter).toBeVisible();
+  const bounds = await title.boundingBox();
+  await letter.hover();
+  await expect
+    .poll(() =>
+      letter.evaluate((el) => parseFloat(getComputedStyle(el).fontWeight)),
+    )
+    .toBeGreaterThan(720);
+  expect(await title.boundingBox()).toEqual(bounds);
+  await expect(title.locator("br")).toHaveCount(1);
 });

@@ -1,4 +1,4 @@
-"""Build the separate KINETRA marketing preview and fixture demo."""
+"""Build the separate Kinatrel marketing preview and fixture demo."""
 
 import json
 import os
@@ -17,7 +17,7 @@ from claims import check_performance, evidence_pages
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
-COMPANY = "KINETRA"
+COMPANY = "Kinatrel"
 PRODUCT_NAME = "KBeacon"
 NAV = {
     "product.html": "Product",

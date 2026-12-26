@@ -1,4 +1,4 @@
-# Kinetra and KBeacon private sites
+# Kinatrel and KBeacon private sites
 
 ## Decision 01 · Shared Python build
 
@@ -60,3 +60,9 @@ The combined JavaScript budget is 32 KiB uncompressed across all static modules.
 ### Catalog review
 
 The launch build checks each displayed rule heading and introductory paragraph against the SHA-256 digest in `launch/rule-excerpts.json`. Compare changed text with the corresponding rule implementation, fixtures and known limits. Record that review in BETA.2 before updating the entry. An unchanged rule count alone is insufficient. The check covers excerpt provenance. A human still needs to review the surrounding editorial copy against each passing evidence row.
+
+## Kinatrel opening
+
+The company homepage renders the three chapters in `launch/sequence.html` before the sticky site header. The instrument showcase and original outbound routes live in `launch/company.html`. The static document lays out the chapters in reading order. With motion enabled, `launch/sequence.mjs` derives the camera framing, text reveals and encoder angle from the distance scrolled through one sticky viewport. `#arm`, `#augmentation` and `#instruments` link directly to the corresponding stops. Short landscape windows retain the stacked layout.
+
+The ring in `launch/particles.mjs` uses a seeded parametric surface. Adjust the initial shape there, then regenerate the fallback with `ROSLENS_CHROMIUM=/usr/bin/google-chrome node launch/poster.mjs` and rebuild both previews. The poster generator needs a WebGL-capable browser. Visitors can use the site with WebGL or JavaScript disabled.

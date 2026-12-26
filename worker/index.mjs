@@ -28,7 +28,7 @@ function response(request, message, status = 200, content = "") {
   }
   // Only fixed worker text appears in markup.
   return new Response(
-    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kinetra subscriptions</title><main><h1>Kinetra</h1><p>${message}</p>${content}</main></html>`,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kinatrel subscriptions</title><main><h1>Kinatrel</h1><p>${message}</p>${content}</main></html>`,
     {
       status,
       headers: { ...headers, "content-type": "text/html; charset=utf-8" },
@@ -212,7 +212,7 @@ async function requestMail(request, env, origin, fields, erase) {
     if (!inserted.meta.changes) return accepted;
   }
   const purpose = erase
-    ? "delete all your Kinetra email subscriptions and pending requests"
+    ? "delete all your Kinatrel email subscriptions and pending requests"
     : "receive " + LISTS.get(list);
   try {
     const result = await env.MAILER.fetch(
@@ -222,7 +222,7 @@ async function requestMail(request, env, origin, fields, erase) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           to: email,
-          subject: "Kinetra · " + ACTIONS.get(action),
+          subject: "Kinatrel · " + ACTIONS.get(action),
           text: `You received a request to ${purpose}. Review the request and confirm within 24 hours.\n\n${url}\n\nIgnore this email if you did not request it. Do not forward this link.`,
         }),
       },

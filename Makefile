@@ -33,6 +33,6 @@ audit:
 	$(RUN) python -c "from pathlib import Path; from verify import verify; verify(Path('.audit/release'), release_metadata=True)"
 	node tests/lighthouse.mjs .audit .audit/release index.html .audit/index.json
 	node tests/lighthouse.mjs .audit .audit/release recordings.html .audit/recordings.json
-	SITE_URL=https://kinetra.example PRODUCT_URL=https://kbeacon.example $(RUN) python -c 'import launch; launch.OUT=launch.ROOT/".audit/dual"; launch.main()'
+	SITE_URL=https://kinatrel.example PRODUCT_URL=https://kbeacon.example $(RUN) python -c 'import launch; launch.OUT=launch.ROOT/".audit/dual"; launch.main()'
 	node tests/lighthouse.mjs .audit .audit/dual/company index.html .audit/company.json
 	node tests/lighthouse.mjs .audit .audit/dual/product index.html .audit/product.json

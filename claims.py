@@ -51,7 +51,8 @@ def evidence_pages(pages: dict[str, tuple[str, str]]) -> dict[str, tuple[str, st
             slug = identifier.lower().replace(".", "-")
             # Present the approved capability under its current name and documented CLI alias.
             included[identifier] = (
-                criterion.replace("RosLens", "KBeacon")
+                re.sub(r"\b(?:Kinetra|Kyntra)\b", "Kinatrel", criterion, flags=re.I)
+                .replace("RosLens", "KBeacon")
                 .replace(
                     "installed lens and roslens commands", "installed lens command"
                 )

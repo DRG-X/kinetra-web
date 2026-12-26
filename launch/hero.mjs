@@ -29,3 +29,24 @@ await copyFile(
   "node_modules/three/LICENSE",
   process.argv[2] + "/assets/three-license.txt",
 );
+
+// Keep the model a lazy import while bundling the shared site helpers.
+for (const input of ["assets/site.js", "launch/launch.js"]) {
+  const entry = await rolldown({ input, external: ["./arm.mjs"] });
+  await entry.write({
+    file: process.argv[2] + "/assets/" + input.split("/").pop(),
+    format: "es",
+    minify: true,
+  });
+  await entry.close();
+}
+
+if (process.argv[2].endsWith("/company")) {
+  const film = await rolldown({ input: "launch/sequence.mjs" });
+  await film.write({
+    file: process.argv[2] + "/assets/sequence.mjs",
+    format: "es",
+    minify: true,
+  });
+  await film.close();
+}

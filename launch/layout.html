@@ -5,23 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>$title</title>
 <meta name="description" content="$description">
+<meta property="og:site_name" content="$site_name">
 <meta property="og:title" content="$title">
 <meta property="og:description" content="$description">
 <meta property="og:type" content="website">
 $meta
-<link rel="icon" href="/assets/kinetra.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/kinatrel.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/launch.css">
 <script type="module" src="/assets/site.js"></script>
 <script type="module" src="/assets/launch.js"></script>
+$sequence
 </head>
 <body class="$brand">
 <a class="skip" href="#main">Skip to main content</a>
+$opening
 <header class="site-head"><div class="wrap topbar">
 $logo
 <nav id="navigation" aria-label="Main navigation">$navigation</nav>
-<button type="button" class="motion" data-pause hidden>Pause motion</button>
+$motion
 <button type="button" hidden id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><span></span><span></span></button>
 </div></header>
 <main id="main">$body</main>

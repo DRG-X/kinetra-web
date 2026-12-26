@@ -54,7 +54,7 @@ img, svg, canvas { display: block; }
   text-decoration: none;
   font-size: 1.23rem;
   font-weight: 735;
-  letter-spacing: .085em;
+  letter-spacing: -.035em;
   line-height: 1;
 }
 .wordmark svg { width: 1.6em; transition: transform .4s var(--ease); }
@@ -267,7 +267,7 @@ html:has(dialog[open]) { overflow: hidden; }
 /* Interior pages share an editorial column, technical annotations and captures. */
 .context { color: var(--grey); border-top: 1px solid var(--line); padding-top: 2rem; letter-spacing: .05em; }
 .context svg { margin-left: auto; width: 115px; flex: none; color: #d94213; }
-.context a { text-decoration: none; font-weight: bold; color: var(--ink); }
+.context a { text-transform: none; text-decoration: none; font-weight: bold; color: var(--ink); }
 .context a:hover { text-decoration: underline; }
 .context span { color: #616468; }
 .text-page { max-width: 1120px; padding-block: clamp(58px, 7vw, 132px) clamp(70px, 10vw, 155px); overflow-wrap: anywhere; }

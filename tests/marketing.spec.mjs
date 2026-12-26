@@ -99,7 +99,7 @@ test.describe("site walkthrough", () => {
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(
           "KBeacon",
         );
-        const brand = page.getByRole("link", { name: "KINETRA" }).first();
+        const brand = page.getByRole("link", { name: "Kinatrel" }).first();
         await expect(brand).toBeVisible();
         const pause = page.getByRole("button", { name: "Pause motion" });
         await pause.click();

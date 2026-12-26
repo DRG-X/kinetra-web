@@ -16,9 +16,10 @@ function setPaused(value, deferArm = false) {
   }
   motion.dispatchEvent(new Event('change'));
 }
-// Avoid continuous GPU work on touch devices until the visitor chooses Play.
+// The company sequence handles mobile rendering and stops each scene offscreen.
+const narrative = document.querySelector('.film');
 const deferArm = pause && !reduced.matches &&
-  (matchMedia('(pointer: coarse), (max-width: 700px)').matches || navigator.connection?.saveData);
+  ((!narrative && matchMedia('(pointer: coarse), (max-width: 700px)').matches) || navigator.connection?.saveData);
 setPaused(Boolean(reduced.matches || deferArm), deferArm);
 pause?.addEventListener('click', () => setPaused(!motion.paused));
 reduced.addEventListener('change', event => setPaused(event.matches));

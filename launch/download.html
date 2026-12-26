@@ -1,0 +1,18 @@
+<h2>Download KBeacon $version</h2>
+<p>Choose the Linux archive and its matching signature bundle. Run <code>uname -m</code> if you are unsure which to select.</p>
+<ul>
+<li>x86_64 (Intel or AMD) · <a href="$base/kbeacon-$version-linux-amd64.tar.gz">Download x86_64</a> · <a href="$base/kbeacon-$version-linux-amd64.tar.gz.sigstore.json">x86_64 signature</a></li>
+<li>aarch64 (ARM) · <a href="$base/kbeacon-$version-linux-arm64.tar.gz">Download ARM64</a> · <a href="$base/kbeacon-$version-linux-arm64.tar.gz.sigstore.json">ARM64 signature</a></li>
+</ul>
+<h3>Verify, extract and install</h3>
+<p>Run these steps from your download directory using <a href="https://github.com/sigstore/cosign/releases/tag/v3.1.6">Cosign 3.1.6</a>. Set <code>arch=arm64</code> for the ARM64 archive. Verify the signing workflow and issuer before extracting the archive or running its installer.</p>
+<pre tabindex="0" aria-label="Verify and install the downloaded archive"><code>arch=amd64
+name=kbeacon-$version-linux-$$arch
+cosign verify-blob --bundle "$$name.tar.gz.sigstore.json" \
+  --certificate-identity '$identity' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  "$$name.tar.gz" &amp;&amp;
+tar -xzf "$$name.tar.gz" &amp;&amp;
+sh "$$name/install.sh"</code></pre>
+<p>The installer creates a new user-owned Python environment from the included wheels. It needs no administrator privileges or network access. Use <code>ROSLENS_PYTHON=/path/to/python3.12</code> to select an interpreter, or pass a new directory as the installer’s argument.</p>
+<p><a href="$release">Release notes and additional assets</a> · <a href="$source/docs/QUICKSTART.md">Product quickstart</a> · <a href="$source/docs/KNOWN_LIMITS.md">Known limits</a> · <a href="$source/docs/THIRD_PARTY.md">Third-party notices</a></p>

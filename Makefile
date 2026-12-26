@@ -1,4 +1,4 @@
-.PHONY: setup test browser audit
+.PHONY: setup test browser audit vercel
 
 UV ?= uv
 RUN = $(UV) run --project ../roslens --locked
@@ -23,7 +23,10 @@ test:
 browser: test
 	test -x "$(ROSLENS_CHROMIUM)"
 	node portable.mjs
-	ROSLENS_MARKETING_TEST_CAPTURES="$(CURDIR)/screenshots" npm run test:browser
+	@stage=$$(mktemp -d) && \
+		trap 'rm -rf -- "$$stage"' EXIT && \
+		(set -a && . tests/launch-production.env && $(RUN) python vercel_output.py "$$stage/prebuilt") && \
+		KINATREL_TEST_PREBUILT="$$stage/prebuilt" ROSLENS_MARKETING_TEST_CAPTURES="$(CURDIR)/screenshots" npm run test:browser
 
 audit:
 	@echo Measuring offline release metadata on dedicated test origins
@@ -33,6 +36,9 @@ audit:
 	$(RUN) python -c "from pathlib import Path; from verify import verify; verify(Path('.audit/release'), release_metadata=True)"
 	node tests/lighthouse.mjs .audit .audit/release index.html .audit/index.json
 	node tests/lighthouse.mjs .audit .audit/release recordings.html .audit/recordings.json
-	SITE_URL=https://kinatrel.example PRODUCT_URL=https://kbeacon.example $(RUN) python -c 'import launch; launch.OUT=launch.ROOT/".audit/dual"; launch.main()'
+	set -a && . tests/launch-production.env && $(RUN) python -c 'import launch; launch.OUT=launch.ROOT/".audit/dual"; launch.main()'
 	node tests/lighthouse.mjs .audit .audit/dual/company index.html .audit/company.json
 	node tests/lighthouse.mjs .audit .audit/dual/product index.html .audit/product.json
+
+vercel:
+	$(RUN) python vercel_output.py "$(or $(OUT),.vercel-prebuilt)"

@@ -14,6 +14,7 @@ from urllib.parse import urljoin, urlsplit
 import build
 from boundaries import check_output, origins
 from claims import check_performance, evidence_pages
+from launch_settings import PublicLaunch, version
 from verify import Page
 
 ROOT = Path(__file__).resolve().parent
@@ -76,8 +77,8 @@ def standard(title, body):
     )
 
 
-def common():
-    return {
+def common(public=None):
+    pages = {
         "notes/": standard(
             "Engineering notes",
             '<p class="label">ROS 2 · QoS</p><h2><a href="/notes/reliability/">Why a visible topic stays silent →</a></h2><p>Read the publisher’s offer and the subscriber’s request in a recorded graph. [[M0.4]]</p>',
@@ -103,7 +104,7 @@ def common():
         ),
         "trademarks/": standard(
             "Trademarks",
-            "<p>Kinatrel, KBeacon and Kinex 01 identify Kinatrel’s work. Use descriptive references without implying endorsement. The planned Apache-2.0 license does not grant permission to use these marks for branding. [[BETA.3]]</p><p>ROS and related marks belong to their respective owners. Kinatrel is independent of Open Robotics.</p>",
+            "<p>Kinatrel, KBeacon and Kinex 01 identify Kinatrel’s work. Use descriptive references without implying endorsement. The Apache-2.0 license does not grant permission to use these marks for branding. [[BETA.3]]</p><p>ROS and related marks belong to their respective owners. Kinatrel is independent of Open Robotics.</p>",
         ),
         "privacy/": standard(
             "Privacy",
@@ -117,6 +118,45 @@ def common():
             '<p>Try the <a href="/">home page</a> or <a href="@product/kbeacon/install/">open the KBeacon quickstart</a>. [[BETA.1]]</p>',
         ),
     }
+
+    if public:
+        operator = escape(public.operator)
+        privacy, security, support = (
+            escape(value) for value in (public.privacy, public.security, public.support)
+        )
+        pages.update(
+            {
+                "privacy/": standard(
+                    "Privacy policy",
+                    f"""<h2>Website</h2><p>{operator} operates the Kinatrel and KBeacon websites. Vercel serves the pages and processes connection data such as IP addresses and requests for hosting and security. Hosting log retention: {escape(public.log_retention)}. The pages use no analytics or signup forms. The contact draft stays in your browser until you choose to send a message. [[WEB.9]]</p>
+                <h2>Local software</h2><p>The dashboard listens on loopback. Deterministic checks work offline. Saved observations, workspace paths and reports may contain sensitive information. Optional provider requests and connected clients can transmit selected data. Review each provider’s practices before connecting it. [[M1.8 WEB.9]]</p>
+                <h2>Contact</h2><p>Ask about data handling or request access, correction or deletion at <a href="mailto:{privacy}">{privacy}</a>.</p>""",
+                ),
+                "terms/": standard(
+                    "Terms of use",
+                    f"""<p>{operator} provides this website for informational purposes. Submit only material you are authorized to share. Website content and brand assets remain subject to their respective rights.</p>
+                <p>KBeacon is for development and diagnostics. Its distribution contains the Apache-2.0 license and third-party notices. The Apache-2.0 terms govern your use of the software. Do not rely on KBeacon for safety-critical monitoring or operational decisions. [[BETA.3 WEB.7]]</p>""",
+                ),
+                "security/": standard(
+                    "Security",
+                    f"""<p>Run the dashboard on loopback, restrict access to saved evidence and keep credentials out of reports. [[WEB.9]]</p>
+                <h2>Report privately</h2><p>Send the version, platform and a description using synthetic or redacted data to <a href="mailto:{security}">{security}</a>.</p>""",
+                ),
+            }
+        )
+        title, contact = pages["contact/"]
+        pages["contact/"] = (
+            title,
+            contact.replace(
+                "</article>",
+                f'<p>Send your draft or ask for help at <a href="mailto:{support}">{support}</a>.</p></article>',
+            ),
+        )
+        pages["press/"] = standard(
+            "Press",
+            '<p>Kinatrel builds instruments and augmentations. KBeacon is a local diagnostics tool for ROS 2. [[BETA.3 WEB.7]]</p><p><a href="/contact/">Contact Kinatrel →</a></p>',
+        )
+    return pages
 
 
 def rule_pages():
@@ -174,7 +214,24 @@ def arm_stage(original):
     )
 
 
-def product(output):
+def installation(public):
+    release_version = version()
+    downloads = (
+        template(
+            "download",
+            version=release_version,
+            base=f"{public.github}/releases/download/{public.tag}",
+            identity=f"{public.github}/.github/workflows/release-candidate.yml@refs/tags/{public.tag}",
+            release=f"{public.github}/releases/tag/{public.tag}",
+            source=f"{public.github}/blob/{public.tag}",
+        )
+        if public
+        else "<p>Release downloads are pending. Use a reviewed local checkout for this preview. [[BETA.3]]</p>"
+    )
+    return template("install", downloads=downloads, version=release_version)
+
+
+def product(output, public=None):
     original = build.home(build.render_demo(output))
     demo = (
         re.search('<section id="demo".*?</section>', original, re.S)[0]
@@ -196,7 +253,7 @@ def product(output):
         )
         + "<small>[[BETA.2]]</small>"
     )
-    install = template("install")
+    install = installation(public)
     story = template(
         "story",
         stage=arm_stage(original),
@@ -209,42 +266,52 @@ def product(output):
     page = ("KBeacon · ROS 2 diagnostics", story)
     return {
         "": page,
-        "kbeacon/": page,
         "kbeacon/install/": standard(
             "Run KBeacon locally",
-            "<h2>Choose an installation path</h2>"
-            + install
-            + signup("kbeacon-updates"),
+            install
+            + """<h2>Troubleshoot and uninstall</h2>
+<p>If the browser does not open, visit the loopback address printed by the command. If port 7777 is in use, pass a free port with <code>roslens demo --port 7778</code>. For live discovery, confirm the ROS environment, domain and middleware with <code>roslens setup</code>. [[BETA.1 M1.1]]</p>
+<p>Stop the server, then remove the installation directory you selected. Keep or remove saved observations separately. The default live database is <code>.lens/observations.sqlite3</code> in the workspace where you ran the CLI. <a href="/privacy/">Local data handling</a> · <a href="/contact/">Support</a>.</p>"""
+            + ("" if public else signup("kbeacon-updates")),
         ),
         "pricing/": standard(
             "Free and Pro",
-            """<h2>Free</h2><p>Planned open-source local beta with all rules, CLI, TUI, VS Code and MCP. The local build supports reviewed provider requests with your own key. Compatible endpoints are experimental. [[BETA.7 BETA.3 M2.8 M2.3 M1.7 BETA.2]]</p><a class="jump" href="/kbeacon/install/">Read the quickstart ↗</a>
-    <h2>Pro</h2><p>Interest list only. We’re exploring hosted model credits, team workspaces, shared reports and history, with SSO and audit logs later. No paid plan is available. [[BETA.3]]</p>"""
-            + signup("pro")
+            """<h2>Free</h2><p>Free local beta with all rules, CLI, TUI, VS Code and MCP. The local build supports reviewed provider requests with your own key. Compatible endpoints are experimental. [[BETA.7 BETA.3 M2.8 M2.3 M1.7 BETA.2]]</p><a class="jump" href="/kbeacon/install/">Read the quickstart ↗</a>
+    <h2>Pro</h2><p>No paid or hosted plan is available. [[BETA.3]]</p>"""
+            + ("" if public else signup("pro"))
             + '<p>Evaluating for a team? <a href="/contact/">Talk to us →</a></p>',
         ),
         "changelog/": standard(
             "Changelog",
-            '<h2>Unreleased beta</h2><p>Compare a reliability error and a healthy graph with the Linux wheel demo. [[BETA.1]]</p><p>Browse the <a href="/rules/">rule catalog</a>. [[BETA.2]]</p>',
+            (
+                f'<h2>KBeacon {version()} beta</h2><p><a href="{public.github}/releases/tag/{public.tag}">Release notes and assets</a> [[BETA.1]]</p>'
+                if public
+                else '<h2>Unreleased beta</h2><p>Compare a reliability error and a healthy graph with the Linux wheel demo. [[BETA.1]]</p><p>Browse the <a href="/rules/">rule catalog</a>. [[BETA.2]]</p>'
+            ),
         ),
         **rule_pages(),
     }
 
 
-def company():
+def company(public=None):
     joint = '<img class="joint" src="/assets/joint.svg" width="920" height="680" alt="Concept illustration of a robotic joint with a glowing encoder ring">'
     return {
         "": (
             build.COMPANY,
-            template("company", dashboard=capture("findings"), joint=joint),
+            template(
+                "company",
+                dashboard=capture("findings"),
+                joint=joint,
+                kinex_link="View concept" if public else "Request notice",
+            ),
         ),
         "kinex/": standard(
             "KINEX 01 — in development",
-            f'<div class="kinex-teaser">{joint}<div><p class="label">Augmentation [[BETA.3]]</p>{signup("kinex")}</div></div>',
+            f'<div class="kinex-teaser">{joint}<div><p class="label">Augmentation [[BETA.3]]</p>{"" if public else signup("kinex")}</div></div>',
         ),
         "kbeacon/": standard(
             "KBeacon",
-            '<p>Investigate a silent ROS 2 topic. [[M0.4]]</p><a class="jump" href="@product/kbeacon/">Trace the fault ↗</a>',
+            '<p>Investigate a silent ROS 2 topic. [[M0.4]]</p><a class="jump" href="@product/">Trace the fault ↗</a>',
         ),
     }
 
@@ -253,8 +320,9 @@ def anchors(links):
     return "".join(f'<a href="{url}">{label}</a>' for label, url in links.items())
 
 
-def render(brand, addresses, release):
-    dest = OUT / brand
+def render(brand, addresses, public, output):
+    dest = output / brand
+    release = bool(public)
     base = addresses[brand]
     company_page = brand == "company"
     brandname = build.COMPANY if company_page else build.PRODUCT_NAME
@@ -282,14 +350,17 @@ def render(brand, addresses, release):
         if which == "findings":
             og = base + "/assets/" + name
     pages = evidence_pages(
-        {**(company() if company_page else product(dest)), **common()}
+        {
+            **(company(public) if company_page else product(dest, public)),
+            **common(public),
+        }
     )
     pages["evidence/"] = pages.pop("evidence.html")
     links = {
         "Contact": "/contact/",
         "Notes": "/notes/",
         "Press": "/press/",
-        "Updates": "@product/kbeacon/install/#kbeacon-updates",
+        "Install": "@product/kbeacon/install/",
         "Changelog": "@product/changelog/",
         "Security": "/security/",
         "Privacy": "/privacy/",
@@ -299,9 +370,7 @@ def render(brand, addresses, release):
     }
     urls = []
     for route, (title, body) in pages.items():
-        canonical = (
-            base + "/" + ("" if not company_page and route == "kbeacon/" else route)
-        )
+        canonical = base + "/" + route
         description = (
             "Kinatrel builds instruments and augmentations to extend human capability in the physical world."
             if company_page
@@ -319,13 +388,14 @@ def render(brand, addresses, release):
         )
         if release:
             meta += f'<meta property="og:image" content="{og}"><meta property="og:url" content="{canonical}">'
-        if not company_page and route in {"", "kbeacon/"}:
+        if not company_page and not route:
             data = {
                 "@context": "https://schema.org",
                 "@type": "SoftwareApplication",
                 "name": "KBeacon",
                 "applicationCategory": "DeveloperApplication",
                 "operatingSystem": "Linux",
+                "softwareVersion": version(),
                 "description": description,
             }
             meta += f'<script type="application/ld+json">{json.dumps(data)}</script>'
@@ -394,23 +464,41 @@ def render(brand, addresses, release):
         + "\n".join(
             f"- [{title}]({base}/{route})"
             for route, (title, _) in pages.items()
-            if route not in {"404/", "kbeacon/"}
+            if route != "404/"
         )
         + "\n"
     )
-    redirects = "/roslens /kbeacon/ 301\n/roslens/ /kbeacon/ 301\n"
-    if not company_page:
-        redirects += "/roslens/install /kbeacon/install/ 301\n/roslens/install/ /kbeacon/install/ 301\n"
-    (dest / "_redirects").write_text(redirects)
+    (dest / "_redirects").write_text(
+        "".join(
+            f"{source} {target} 301\n{source}/ {target} 301\n"
+            for source, target in redirects(brand, addresses).items()
+        )
+    )
     subprocess.run(["node", "launch/hero.mjs", str(dest)], cwd=ROOT, check=True)
     check_output(dest)
 
 
-def verify(addresses):
+def redirects(brand, addresses):
+    product_site = brand == "product"
+    overview = "/" if product_site else "/kbeacon/"
+    install = ("" if product_site else addresses["product"]) + "/kbeacon/install/"
+    result = {
+        path: target
+        for alias in ("/roslens", "/ros-lens")
+        for path, target in ((alias, overview), (alias + "/install", install))
+    }
+    if product_site:
+        result["/kbeacon"] = "/"
+    else:
+        result["/kbeacon/install"] = install
+    return result
+
+
+def verify(addresses, output=OUT):
     pages = {}
     files = set()
     for key, base in addresses.items():
-        root = OUT / key
+        root = output / key
         for path in root.rglob("*"):
             if path.is_file():
                 url = (
@@ -422,8 +510,6 @@ def verify(addresses):
                 if path.suffix == ".html":
                     parser = Page()
                     document = path.read_text()
-                    if "roslens" in document.casefold():
-                        raise ValueError(f"Retired product name in {url}")
                     parser.feed(document)
                     if parser.headings != 1:
                         raise ValueError(url)
@@ -431,7 +517,9 @@ def verify(addresses):
     for url, page in pages.items():
         for link in page.links:
             target = urlsplit(urljoin(url, link))
-            if target.hostname == "github.com" and target.scheme == "https":
+            if target.scheme == "mailto" or (
+                target.hostname == "github.com" and target.scheme == "https"
+            ):
                 continue
             if (
                 target.path in ["/api/waitlist", "/api/waitlist/delete"]
@@ -446,17 +534,19 @@ def verify(addresses):
     print(f"Checked {len(pages)} documents including host fallback pages")
 
 
-def main():
+def main(output=None):
+    output = output or OUT
     pair = origins(os.environ)
-    release = bool(pair[0])
+    public = PublicLaunch.from_env(os.environ, has_origins=bool(pair[0]))
     if pair[0] and pair[0].lower() == pair[1].lower():
         raise ValueError("Use distinct addresses")
-    addresses = dict(zip(NAV, pair if release else LOCAL, strict=True))
-    if OUT.exists():
-        shutil.rmtree(OUT)
+    addresses = dict(zip(NAV, pair if pair[0] else LOCAL, strict=True))
+    if output.exists():
+        shutil.rmtree(output)
     for key in addresses:
-        render(key, addresses, release)
-    verify(addresses)
+        render(key, addresses, public, output)
+    verify(addresses, output)
+    return addresses, public
 
 
 if __name__ == "__main__":

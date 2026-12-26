@@ -1,4 +1,4 @@
-# Kinatrel and KBeacon private sites
+# Kinatrel and KBeacon websites
 
 ## Decision 01 · Shared Python build
 
@@ -11,14 +11,17 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory sites/company
 python3 -m http.server 4174 --bind 127.0.0.1 --directory sites/product
 ```
 
-The launch generator reads SITE_URL and PRODUCT_URL only as a pair of distinct HTTPS origins. Leave both unset for preview. A paired build emits canonical and sitemap metadata, uses a fixture screenshot for Open Graph and enables indexing. It does not upload anything. `make audit` uses reserved example domains in a separate tree. The Lighthouse harness serves robots.txt on loopback so Chromium’s own resource loader reaches the generated file.
+The launch generator accepts SITE_URL and PRODUCT_URL together as distinct HTTPS origins. When both are absent it uses two loopback origins. Preview builds restrict indexing regardless of origin. `make audit` uses reserved example domains and synthetic production settings in a separate tree.
 
-`make browser` checks both trees, including every generated rule, scripted and script-free interactions, reduced motion and responsive captures. Browser tests intercept traffic locally and apply the generated CSP. `make test` also enforces full history and static file restrictions, the script budget, evidence references, links and Worker tests. For any copy changes, compare each capability and number with the cited passing criteria. Editorial intent and planned options are separate from product availability. The software checkout is the source for all rule descriptions. Reconfirm BETA.2 whenever changing the catalog.
+`make browser` checks both trees, including every generated rule, scripted and script-free interactions, reduced motion and responsive captures. Browser tests intercept traffic locally and apply the generated CSP. They also follow the Kinatrel-to-KBeacon mobile download journey using a production-shaped Vercel build with reserved domains. `make test` also enforces full history and static file restrictions, the script budget, evidence references, links and Worker tests. For copy changes, compare each capability and number with its passing criteria. The software checkout supplies all rule descriptions. Reconfirm BETA.2 whenever changing the catalog.
 
-Cloudflare Pages is the proposed host for the two independent outputs. Use private previews with access control, review _headers and configure the Worker separately following [the inactive waitlist plan](worker/README.md). Both signup and deletion are locked in preview. Review legal copy, the controller contact and live delivery before changing that. No analytics runs now. The proposed cookieless option is Cloudflare Web Analytics following privacy review and a deliberate CSP revision. A hosting dashboard must not inject scripts automatically. No credentials or private evidence logs belong in site output.
+## Vercel build
+
+From reviewed sibling revisions, run `make setup` followed by `make test` and `make vercel OUT=/absolute/new/output-directory`. The company and product directories each contain a separate `.vercel/output/` with static files and routing configuration. The private acceptance ledger is read during the build and stays in the build environment. Neither output includes the Worker or any functions.
+
+The build defaults to preview. For production, supply the settings documented in the [launch readiness record](../LAUNCH_READINESS.md). Confirm that the versioned GitHub release and both signature bundles are available before approving indexing or domain promotion. Reserve the Cloudflare Worker for a separately reviewed mail launch. The public website uses no signup, analytics, runtime database or server credentials.
 
 ## Original single-site review
-
 
 The site renders a local demonstration from two ROS 2 graph captures. The illustrative arm runs independently of the diagnostic data and has no connection to a physical robot. The company and product names live in [build.py](build.py). The launch screenshots use the recorded fixtures and the product screenshot tool in a disposable build with the OpenAPI title set to KBeacon API. The preview uses the existing lens command. The sibling software checkout and historical artifacts retain their original identifiers.
 
@@ -42,7 +45,7 @@ Write a citation such as `[[M0.4]]` next to each capability or measurement. [cla
 
 At `http://127.0.0.1:3000`, try the healthy graph and reliability mismatch. Check Scan, Pause motion and the WebGL fallback. The contact form prepares a draft in the browser without persistence or submission. The [historical captures](evidence/README.md) describe earlier revisions.
 
-The [workflow](.github/workflows/marketing-preview.yml) runs by manual dispatch on main or the explicit `[kinetra preview]` marker on a main push. Restrict the `site-review` environment to protected main and approved reviewers. Set `ROSLENS_SHA` and `INTERNAL_SHA` to the reviewed sibling commit IDs. Supply `SITE_INPUTS_READ` as an environment secret restricted to read-only contents for those two repositories in the same organization. The workflow checks out only the ledger from the internal working tree. No pull request event or deploy step is configured. Use included compute with paid overages blocked.
+The [workflow](.github/workflows/marketing-preview.yml) runs by manual dispatch on main or the explicit `[kinetra preview]` marker on a main push. Restrict the `site-review` environment to protected main and approved reviewers. Set `RELEASE_REPOSITORY` to the approved GitHub owner and product repository. Set `ROSLENS_SHA` and `INTERNAL_SHA` to the reviewed sibling commit IDs. Supply `SITE_INPUTS_READ` as an environment secret restricted to read-only contents for those two repositories in the same organization. The workflow checks out only the ledger from the internal working tree. No pull request event or deploy step is configured. Use included compute with paid overages blocked.
 
 Download the `kinetra-review` artifact within 14 days. Extract it and open `review/index.html` directly from disk. The archive contains the offline copy and browser captures. Hosting and publication require a separate founder decision.
 

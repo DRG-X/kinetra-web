@@ -115,9 +115,9 @@ test("manual pause, demo, filter and copy alternatives", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-paused", "");
   await page.locator('[data-scenario="healthy"]').click();
   await expect(page.locator("#fixture-evidence")).toContainText("/chatter");
-  await page.locator(".tabs button").getByText("Docker").click();
+  await page.locator(".tabs button").getByText("From source").click();
   await expect(page.locator(".install-options pre:visible")).toContainText(
-    "docker run",
+    "npm run build",
   );
   await page.goto("http://127.0.0.1:4174/rules/");
   await page.getByRole("searchbox").fill("qos-001");
@@ -139,7 +139,7 @@ test("script-free comparison, commands and poster", async ({ browser }) => {
   });
   await page.goto("http://127.0.0.1:4174/");
   await expect(page.locator(".poster")).toBeVisible();
-  await expect(page.locator(".install-options pre:visible")).toHaveCount(5);
+  await expect(page.locator(".install-options pre:visible")).toHaveCount(3);
   await expect(
     page.getByText("engineering note", { exact: true }),
   ).toBeVisible();
@@ -163,9 +163,13 @@ test("Kinatrel shows the arm in the mission and the joint on both Kinex surfaces
     "naturalWidth",
     920,
   );
-  await page.goto("http://127.0.0.1:4174/kbeacon/");
+  await page.goto("http://127.0.0.1:4173/#instruments");
+  await page.getByRole("link", { name: "Explore KBeacon" }).click();
   await expect(page).toHaveTitle(/KBeacon/);
-  await page.getByRole("link", { name: "Install", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Install", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/kbeacon\/install\/$/);
   await expect(page.locator('input[name="list"]')).toHaveValue(
     "kbeacon-updates",

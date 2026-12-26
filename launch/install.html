@@ -1,11 +1,11 @@
-<p>Private Linux preview. Start from a reviewed checkout with Make, Python 3.12, uv and Node.js 24. For prebuilt options, use verified local artifacts only. Distribution is pending. [[BETA.1 BETA.3]]</p>
+<p>Start with the recorded demo on Ubuntu 24.04 (64-bit Intel/AMD or ARM) with Python 3.12, its venv module and a current browser. The demo uses bundled fixtures and needs no ROS installation, robot, account or API key. [[BETA.1]]</p>
+$downloads
 <div class="install-options">
-<section><h3>From source</h3><pre><code>make setup
+<section><h3>Try the demo</h3><p>After installing, run the environment check and open the bundled dashboard. A missing ROS installation in the check is expected on a demo-only machine. If you picked a custom installation folder, use its <code>bin/roslens</code> instead.</p><pre tabindex="0" aria-label="Recorded demo commands"><code>~/.local/share/kbeacon/venv-$version/bin/roslens setup
+~/.local/share/kbeacon/venv-$version/bin/roslens demo</code></pre><p>Open the QOS-001 finding and compare the two endpoint policies. Switch to the healthy capture to see the difference. Stop the dashboard with Ctrl+C. [[BETA.1 BETA.5]]</p></section>
+<section><h3>Inspect a live graph</h3><p>Use a trusted, sourced ROS 2 Jazzy shell with matching Python and DDS settings. Confirm the environment with <code>roslens setup</code> first. [[M1.1]]</p><pre tabindex="0" aria-label="Live Jazzy startup commands"><code>source /opt/ros/jazzy/setup.bash
+~/.local/share/kbeacon/venv-$version/bin/roslens up --open</code></pre></section>
+<section><h3>From source</h3><p>Use the reviewed checkout with Make, Python 3.12, uv and Node.js 24.</p><pre tabindex="0" aria-label="Source checkout commands"><code>make setup
 npm run build --prefix packages/web
-uv run --locked lens demo</code></pre></section>
-<section><h3>pipx</h3><p>In a directory containing only the reviewed KBeacon CLI wheel, check its checksum against the authenticated release manifest first.</p><pre><code>pipx install ./*.whl
-lens demo</code></pre></section>
-<section><h3>Docker</h3><p>Proposed smoke check only. This image is unpublished and the command is unverified. Use only after independently validating a local image tagged kbeacon:local.</p><pre><code>docker run --pull never --rm --network none kbeacon:local --help</code></pre></section>
-<section><h3>VS Code</h3><p>Save the verified extension package locally as kbeacon.vsix. A previous private build installed in VS Code. [[BETA.6]]</p><pre><code>code --install-extension ./kbeacon.vsix</code></pre></section>
-<section><h3>lens demo</h3><p>After installation, start the recorded demo. Switch from the reliability finding to the healthy capture. Stop with Ctrl+C. [[BETA.1]]</p><pre><code>lens demo</code></pre></section>
+uv run --locked roslens demo</code></pre></section>
 </div>

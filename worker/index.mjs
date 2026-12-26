@@ -3,8 +3,8 @@ const BASE = "/api/waitlist";
 const DAY = 86_400_000;
 const LISTS = new Map([
   ["kinex", "Kinex 01 notices"],
-  ["pro", "RosLens Pro availability notices"],
-  ["roslens-updates", "RosLens updates"],
+  ["pro", "KBeacon Pro availability notices"],
+  ["roslens-updates", "KBeacon updates"],
 ]);
 const ACTIONS = new Map([
   ["confirm", "Confirm subscription"],
@@ -177,7 +177,9 @@ async function requestMail(request, env, origin, fields, erase) {
   const accepted = response(request, RECEIVED, 202);
   if (fields.get("website")) return accepted;
   const email = parseEmail(fields.get("email"));
-  const list = fields.get("list");
+  // Preserve existing D1 rows and outstanding confirmation and unsubscribe links.
+  const requested = fields.get("list");
+  const list = requested === "kbeacon-updates" ? "roslens-updates" : requested;
   if (
     !email ||
     (!erase && (!LISTS.has(list) || fields.get("consent") !== VERSION))

@@ -49,11 +49,20 @@ def evidence_pages(pages: dict[str, tuple[str, str]]) -> dict[str, tuple[str, st
                     f"Marketing claim requires passing acceptance evidence for {identifier}"
                 )
             slug = identifier.lower().replace(".", "-")
-            included[identifier] = criterion
+            # Present the approved capability under its current name and documented CLI alias.
+            included[identifier] = (
+                criterion.replace("RosLens", "KBeacon")
+                .replace(
+                    "installed lens and roslens commands", "installed lens command"
+                )
+                .replace(
+                    "`pipx install roslens`", "offline wheel installation with pipx"
+                )
+            )
             number = numbers.setdefault(identifier, len(numbers) + 1)
             results.append(
                 f'<a href="evidence.html#{slug}" aria-label="{identifier}" '
-                f'title="{escape(criterion)}"><span aria-hidden="true">[{number}]</span></a>'
+                f'title="{escape(included[identifier])}"><span aria-hidden="true">[{number}]</span></a>'
             )
         return '<span class="claim-evidence">' + "".join(results) + "</span>"
 

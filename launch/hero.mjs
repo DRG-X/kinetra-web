@@ -2,7 +2,7 @@
 import { rolldown } from "rolldown";
 import { readFile, copyFile } from "node:fs/promises";
 const source = await readFile("assets/arm.mjs", "utf8");
-const previous = "orbit + (target - orbit) * (1 - Math.exp(-5 * dt))";
+const previous = "current + (goal - current) * (1 - Math.exp(-12 * dt))";
 if (!source.includes(previous)) throw new Error("Review hero interpolation");
 const bundle = await rolldown({
   input: "assets/arm.mjs",
@@ -13,7 +13,7 @@ const bundle = await rolldown({
         if (id.endsWith("/assets/arm.mjs"))
           return (
             "import {damp} from 'three/src/math/MathUtils.js';\n" +
-            code.replace(previous, "damp(orbit,target,5,dt)")
+            code.replace(previous, "damp(current,goal,12,dt)")
           );
       },
     },

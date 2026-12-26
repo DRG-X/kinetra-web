@@ -38,6 +38,7 @@ def verify(dist: Path, *, release_metadata: bool = False) -> None:
     for path in dist.glob("*.html"):
         page = Page()
         rendered = path.read_text(encoding="utf-8")
+        assert "roslens" not in rendered.casefold(), path
         assert "Not affiliated with or endorsed by Open Robotics" in rendered, path
         assert "never actuates a robot" in rendered, path
         page.feed(rendered)

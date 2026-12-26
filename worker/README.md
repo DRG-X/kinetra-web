@@ -4,13 +4,13 @@
 
 ## Consent draft v1
 
-Show the applicable sentence beside an unchecked, required checkbox. A person may use RosLens without joining any list.
+Show the applicable sentence beside an unchecked, required checkbox. A person may use KBeacon without joining any list.
 
 | List | Checkbox |
 | --- | --- |
 | kinex | I agree to receive Kinex 01 notices by email. I can unsubscribe or request deletion at any time. |
-| pro | I agree to receive RosLens Pro availability notices by email. I can unsubscribe or request deletion at any time. |
-| roslens-updates | I agree to receive RosLens updates by email. I can unsubscribe or request deletion at any time. |
+| pro | I agree to receive KBeacon Pro availability notices by email. I can unsubscribe or request deletion at any time. |
+| kbeacon-updates | I agree to receive KBeacon updates by email. I can unsubscribe or request deletion at any time. |
 
 Show the privacy link before the button. Proposed supporting text follows.
 
@@ -45,3 +45,5 @@ Run `node --test worker/*.test.mjs` from the website repository with Node 24. Th
 3. Configure the approved origin array with exact HTTPS origins without trailing slashes. Route both the exact path and its subpaths on each site to this Worker, ahead of page redirects. Ensure browser policy permits same-origin form submission. Keep Worker preview URLs disabled.
 4. Set LINK_KEY through the platform secret store to a unique random 32-byte base64 value per environment. Use dedicated rate-limit namespace IDs. Configure a private MAILER service binding accepting POST /transactional with JSON fields to, subject and text. Its 2xx response must mean the message is queued. Verify sender identity and disable tracking pixels, link rewriting, click logging and recipient export. Only the approved service may deliver email.
 5. Verify all paths with synthetic data in isolation before considering an approved staging test. Check cron health, deletion, replay, deliverability, backup policy and processor handling. Require separate approval before changing ENABLED to the string true, routing traffic or enabling site forms. In a rollback, disable new signups while keeping an approved removal path available. Never put secret-bearing configuration in Git.
+
+The public form uses `kbeacon-updates`. The Worker maps it to the existing D1 identifier `roslens-updates` so older links and duplicate suppression keep working.

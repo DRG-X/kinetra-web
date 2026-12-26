@@ -1,8 +1,8 @@
-# Kinetra and RosLens private sites
+# Kinetra and KBeacon private sites
 
 ## Decision 01 · Shared Python build
 
-Keep Python because it can consume the same typed recorded fixtures, rule documentation and acceptance ledger as the product. The static pages share templates, Geist and CSS. CSS view timelines cover scene entries and the data path. The product hero alone imports a mesh renderer with Three.js damping. This keeps emitted JavaScript below 32,768 uncompressed bytes per site. Preserve the original single-site preview as a separate regression fixture.
+Keep Python because it can consume the same typed recorded fixtures, rule documentation and acceptance ledger as the product. The static pages share templates, Geist and CSS. CSS view timelines cover scene entries and the data path. The company mission and product hero share an articulated WebGL arm. Pointer input is projected onto the gripper plane. The shoulder, elbow and wrist use an inverse kinematics solution with Three.js damping. This keeps emitted JavaScript below 32,768 uncompressed bytes per site. Preserve the original single-site preview as a separate regression fixture.
 
 Run `make setup`, then `make test`. Serve the two generated, non-indexable preview trees in separate terminals.
 
@@ -20,7 +20,7 @@ Cloudflare Pages is the proposed host for the two independent outputs. Use priva
 ## Original single-site review
 
 
-The site renders a local demonstration from two ROS 2 graph captures. The illustrative arm runs independently of the diagnostic data and has no connection to a physical robot. The company and product names live in [build.py](build.py). Screenshots retain the application branding from the recorded builds.
+The site renders a local demonstration from two ROS 2 graph captures. The illustrative arm runs independently of the diagnostic data and has no connection to a physical robot. The company and product names live in [build.py](build.py). The launch screenshots use the recorded fixtures and the product screenshot tool in a disposable build with the OpenAPI title set to KBeacon API. The preview uses the existing lens command. The sibling software checkout and historical artifacts retain their original identifiers.
 
 ## Build and verify
 

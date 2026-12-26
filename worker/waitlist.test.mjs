@@ -97,7 +97,7 @@ test("each list requires its own consent and a single-use link, no state change 
       ["email", "list", "timestamp", "consent_version"],
     );
   }
-  for (const list of ["kinex", "pro", "roslens-updates"]) {
+  for (const list of ["kinex", "pro", "kbeacon-updates"]) {
     const count = members().length;
     const result = await post(
       base,

@@ -18,7 +18,7 @@ from claims import check_performance, evidence_pages
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 COMPANY = "KINETRA"
-PRODUCT_NAME = "RosLens"
+PRODUCT_NAME = "KBeacon"
 NAV = {
     "product.html": "Product",
     "docs.html": "Documentation",
@@ -78,24 +78,17 @@ def page(title: str, subtitle: str, section: str) -> str:
 
 
 def preview_image(
-    filename: str = "dashboard.webp",
-    alt: str = "{{product}} dashboard showing the ROS 2 fixture graph and endpoint findings.",
-    caption: str = "Dashboard capture from the isolated ROS 2 fixture.",
+    filename: str = "captures/graph-dark.png",
+    alt: str = "{{product}} dashboard showing the simulated ROS 2 graph with a selected topic.",
+    caption: str = "Dashboard capture from a recorded ROS 2 simulation.",
     dimensions: tuple[int, int] = (1440, 900),
 ) -> str:
     if not (ROOT / "assets" / filename).is_file():
         return ""
     width, height = dimensions
-    responsive = (
-        'srcset="assets/dashboard-720.webp 720w, assets/dashboard.webp 1440w" '
-        'sizes="(max-width: 480px) calc(100vw - 2rem), (max-width: 850px) calc(100vw - 3rem), '
-        '(max-width: 1296px) calc(100vw - 6rem), 1200px"'
-        if filename == "dashboard.webp"
-        else ""
-    )
     return f"""<figure class="product-image"><img src="assets/{escape(filename)}" width="{width}" height="{height}"
-      alt="{escape(alt)}" loading="lazy" {responsive}>
-      <figcaption>{escape(caption)} {"[[M3.4]]" if filename == "bag-evidence.webp" else "[[WEB.7]]"}</figcaption></figure>"""
+      alt="{escape(alt)}" loading="lazy">
+      <figcaption>{escape(caption)} {"[[M3.4]]" if filename == "bag-evidence.webp" else "[[BETA.4]]"}</figcaption></figure>"""
 
 
 def home(captures: str) -> str:

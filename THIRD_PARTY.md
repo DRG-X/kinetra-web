@@ -12,6 +12,6 @@ The [npm lockfile](package-lock.json) pins the site development tools. None are 
 | Prettier 3.10.1 | MIT | Check formatting |
 | Lighthouse 13.6.0 and Puppeteer Core 25.19.0 | Apache-2.0 | Optional audit inside the disposable .audit directory |
 
-The static generator imports the sibling RosLens workspace to evaluate the captured graphs. See its [dependency inventory](../roslens/docs/THIRD_PARTY.md) for locked Python packages. The review workflow uses pinned actions/checkout, actions/setup-node, astral-sh/setup-uv and actions/upload-artifact (MIT).
+The static generator imports the sibling KBeacon workspace to evaluate the captured graphs. See its [dependency inventory](../roslens/docs/THIRD_PARTY.md) for locked Python packages. The review workflow uses pinned actions/checkout, actions/setup-node, astral-sh/setup-uv and actions/upload-artifact (MIT).
 
 The product hero bundles Three.js 0.181.2 MathUtils under MIT via Rolldown. The build copies the package LICENSE into the product assets as three-license.txt. The shared typeface retains its distribution license in both trees.

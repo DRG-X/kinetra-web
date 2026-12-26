@@ -4,9 +4,9 @@ import { prepareDraft } from '../assets/draft.mjs';
 
 test('prepares synthetic feedback locally', () => {
   assert.equal(prepareDraft('Feedback', '  Synthetic simulation fixture  '),
-    'Feedback request for RosLens\n\nSynthetic simulation fixture');
+    'Feedback request for KBeacon\n\nSynthetic simulation fixture');
   assert.equal(prepareDraft('Early access', 'Synthetic lab run'),
-    'Early access request for RosLens\n\nSynthetic lab run');
+    'Early access request for KBeacon\n\nSynthetic lab run');
 });
 
 test('rejects empty, unknown and oversize draft inputs', () => {

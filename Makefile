@@ -37,8 +37,10 @@ audit:
 	node tests/lighthouse.mjs .audit .audit/release index.html .audit/index.json
 	node tests/lighthouse.mjs .audit .audit/release recordings.html .audit/recordings.json
 	set -a && . tests/launch-production.env && $(RUN) python -c 'import launch; launch.OUT=launch.ROOT/".audit/dual"; launch.main()'
-	node tests/lighthouse.mjs .audit .audit/dual/company index.html .audit/company.json
-	node tests/lighthouse.mjs .audit .audit/dual/product index.html .audit/product.json
+	@result=0; \
+		node tests/lighthouse.mjs .audit .audit/dual/company index.html .audit/company.json || result=1; \
+		node tests/lighthouse.mjs .audit .audit/dual/product index.html .audit/product.json || result=1; \
+		exit "$$result"
 
 vercel:
 	$(RUN) python vercel_output.py "$(or $(OUT),.vercel-prebuilt)"

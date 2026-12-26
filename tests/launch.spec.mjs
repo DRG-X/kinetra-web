@@ -223,6 +223,32 @@ test("the opening hands off to product navigation and reverses on scroll", async
   await expect(page.locator(".field")).not.toHaveClass(/live/);
 });
 
+test("the company paints its poster before starting the particle renderer", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (...args) {
+      if (this.closest(".field")) {
+        this.dataset.contextRequested = "";
+        return null;
+      }
+      return getContext.apply(this, args);
+    };
+  });
+  await page.goto("http://127.0.0.1:4173/");
+  const canvas = page.locator(".field canvas");
+  const poster = page.locator(".field img");
+  await expect(poster).toBeVisible();
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => resolve())),
+  );
+  await expect(canvas).not.toHaveAttribute("data-context-requested", "");
+  await page.mouse.move(250, 180);
+  await expect(canvas).toHaveAttribute("data-context-requested", "");
+  await expect(poster).toBeVisible();
+});
+
 test("the story works without WebGL on touch screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {

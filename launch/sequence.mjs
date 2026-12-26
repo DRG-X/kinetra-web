@@ -40,7 +40,8 @@ let running = false,
   last = 0,
   clock = 0,
   draw,
-  dirty = true;
+  dirty = true,
+  engaged = false;
 let targetX = 0,
   targetY = 0,
   x = 0,
@@ -135,6 +136,7 @@ function update(now) {
     );
   dirty = false;
   if (
+    !engaged ||
     phase >= 0.96 ||
     pause.hasAttribute("data-play") ||
     document.hidden ||
@@ -213,6 +215,14 @@ function setup() {
   if (pause.hasAttribute("data-play")) field.classList.remove("live");
   resize();
 }
+// Paint the poster first. Initialize the GPU scene once someone explores it.
+function engage() {
+  if (!engaged && phase < 0.96 && !pause.hasAttribute("data-play")) {
+    engaged = true;
+    schedule();
+  }
+}
+window.addEventListener("pointerdown", engage, { passive: true });
 window.addEventListener(
   "pointermove",
   (e) => {
@@ -226,6 +236,7 @@ window.addEventListener(
     targetX = ((e.clientX - bounds.left) / bounds.width - 0.5) / 0.36;
     targetY = (0.5 - (e.clientY - bounds.top) / bounds.height) / 0.36;
     over = true;
+    engage();
   },
   { passive: true },
 );

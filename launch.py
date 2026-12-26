@@ -268,7 +268,8 @@ def product(output, public=None):
         "": page,
         "kbeacon/install/": standard(
             "Run KBeacon locally",
-            install
+            ("" if public else "<h2>Installation</h2>")
+            + install
             + """<h2>Troubleshoot and uninstall</h2>
 <p>If the browser does not open, visit the loopback address printed by the command. If port 7777 is in use, pass a free port with <code>roslens demo --port 7778</code>. For live discovery, confirm the ROS environment, domain and middleware with <code>roslens setup</code>. [[BETA.1 M1.1]]</p>
 <p>Stop the server, then remove the installation directory you selected. Keep or remove saved observations separately. The default live database is <code>.lens/observations.sqlite3</code> in the workspace where you ran the CLI. <a href="/privacy/">Local data handling</a> · <a href="/contact/">Support</a>.</p>"""

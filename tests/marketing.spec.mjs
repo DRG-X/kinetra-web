@@ -3,7 +3,7 @@ import { resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
-const origin = "https://roslens.test";
+const origin = "https://kbeacon.test";
 const extensionTypes = new Map([
   ["html", "text/html"],
   ["css", "text/css"],
@@ -97,7 +97,7 @@ test.describe("site walkthrough", () => {
       }
       if (width === 390) {
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-          "RosLens",
+          "KBeacon",
         );
         const brand = page.getByRole("link", { name: "KINETRA" }).first();
         await expect(brand).toBeVisible();
@@ -264,7 +264,7 @@ async function checkPortable(page, url) {
   await page.getByRole("button", { name: "Scan view" }).click();
   await page.getByRole("button", { name: "Healthy graph" }).click();
   await expect(page.getByText("No reliability mismatch")).toBeVisible();
-  await page.getByRole("link", { name: "Explore RosLens" }).click();
+  await page.getByRole("link", { name: "Explore KBeacon" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
 

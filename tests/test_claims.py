@@ -7,7 +7,7 @@ import claims
 
 
 class ClaimTest(unittest.TestCase):
-    def render(self, body, status="Pending", title="RosLens"):
+    def render(self, body, status="Pending", title="KBeacon"):
         ledger = (
             "| M0.4 | Detect a recorded fault | Passed. Fixture verified. |\n"
             f"| M1.4 | Nav2 CPU and soak | {status} |\n"
@@ -40,7 +40,7 @@ class ClaimTest(unittest.TestCase):
     def test_reject_missing_invalid_or_pending_evidence(self):
         for marker in ["[[M9.4]]", "[[M0.4, M1.4]]", "[[M1.4]]", ""]:
             with self.subTest(marker=marker), self.assertRaises(ValueError):
-                self.render(f"RosLens checks graph faults. {marker}")
+                self.render(f"KBeacon checks graph faults. {marker}")
         with self.assertRaises(ValueError):
             self.render("[[M1.4]]", "PassedOver")
 

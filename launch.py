@@ -37,12 +37,12 @@ NAV = {
         "Demo": "@product/#demo",
         "Rules": "@product/rules/",
         "Pricing": "@product/pricing/",
-        "Install": "@product/roslens/install/",
+        "Install": "@product/kbeacon/install/",
     },
 }
 LISTS = {
-    "pro": "RosLens Pro availability notices",
-    "roslens-updates": "RosLens updates",
+    "pro": "KBeacon Pro availability notices",
+    "kbeacon-updates": "KBeacon updates",
     "kinex": "Kinex 01 notices",
 }
 
@@ -87,11 +87,11 @@ def common():
             build.ARTICLE.replace("index.html#demo", "@product/#demo"),
         ),
         "contact/": standard(
-            "Contact Kinetra", build.CONTACT.replace("{{product}}", "RosLens")
+            "Contact Kinetra", build.CONTACT.replace("{{product}}", "KBeacon")
         ),
         "press/": standard(
             "Press",
-            '<p>Kinetra builds instruments and augmentations. RosLens is a local diagnostics tool for ROS 2. We are preparing the private beta. [[BETA.3 WEB.7]]</p><p><a href="/contact/">Prepare a press inquiry →</a></p>',
+            '<p>Kinetra builds instruments and augmentations. KBeacon is a local diagnostics tool for ROS 2. We are preparing the private beta. [[BETA.3 WEB.7]]</p><p><a href="/contact/">Prepare a press inquiry →</a></p>',
         ),
         "security/": standard(
             "Security",
@@ -103,7 +103,7 @@ def common():
         ),
         "trademarks/": standard(
             "Trademarks",
-            "<p>Kinetra, RosLens and Kinex 01 identify Kinetra’s work. Use descriptive references without implying endorsement. The planned Apache-2.0 license does not grant permission to use these marks for branding. [[BETA.3]]</p><p>ROS and related marks belong to their respective owners. Kinetra is independent of Open Robotics.</p>",
+            "<p>Kinetra, KBeacon and Kinex 01 identify Kinetra’s work. Use descriptive references without implying endorsement. The planned Apache-2.0 license does not grant permission to use these marks for branding. [[BETA.3]]</p><p>ROS and related marks belong to their respective owners. Kinetra is independent of Open Robotics.</p>",
         ),
         "privacy/": standard(
             "Privacy",
@@ -114,7 +114,7 @@ def common():
         ),
         "404/": standard(
             "Page not found",
-            '<p>Try the <a href="/">home page</a> or <a href="@product/roslens/install/">open the RosLens quickstart</a>. [[BETA.1]]</p>',
+            '<p>Try the <a href="/">home page</a> or <a href="@product/kbeacon/install/">open the KBeacon quickstart</a>. [[BETA.1]]</p>',
         ),
     }
 
@@ -137,7 +137,9 @@ def rule_pages():
         if not title.startswith("# " + code):
             raise ValueError(title)
         slug = "rules/" + code.lower() + "/"
-        body = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", paragraph)
+        body = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", paragraph).replace(
+            "RosLens", build.PRODUCT_NAME
+        )
         pages[slug] = standard(
             code + " · " + name,
             "<p>"
@@ -161,16 +163,19 @@ def rule_pages():
 def capture(which):
     path = f"captures/{which}-dark.png"
     citation = "BETA.4"
-    alt = "RosLens dashboard · " + which
+    alt = "KBeacon dashboard · " + which
     return f'<figure class="product-image"><img loading="lazy" src="/assets/{path}" alt="{alt}"><figcaption>{alt} [[{citation}]]</figcaption></figure>'
+
+
+def arm_stage(original):
+    stage = re.search('<figure class="stage".*?</figure>', original, re.S)[0]
+    return re.sub("<button [^>]*data-pause.*?</button>", "", stage, flags=re.S).replace(
+        "assets/", "/assets/"
+    )
 
 
 def product(output):
     original = build.home(build.render_demo(output))
-    stage = re.search('<figure class="stage".*?</figure>', original, re.S)[0]
-    stage = re.sub(
-        "<button [^>]*data-pause.*?</button>", "", stage, flags=re.S
-    ).replace("assets/", "/assets/")
     demo = (
         re.search('<section id="demo".*?</section>', original, re.S)[0]
         .replace("article.html", "/notes/reliability/")
@@ -194,26 +199,26 @@ def product(output):
     install = template("install")
     story = template(
         "story",
-        stage=stage,
+        stage=arm_stage(original),
         demo=demo,
         families=families,
         install=install,
         first=capture("findings"),
         second=capture("graph"),
     )
-    page = ("RosLens · ROS 2 diagnostics", story)
+    page = ("KBeacon · ROS 2 diagnostics", story)
     return {
         "": page,
-        "roslens/": page,
-        "roslens/install/": standard(
-            "Run RosLens locally",
+        "kbeacon/": page,
+        "kbeacon/install/": standard(
+            "Run KBeacon locally",
             "<h2>Choose an installation path</h2>"
             + install
-            + signup("roslens-updates"),
+            + signup("kbeacon-updates"),
         ),
         "pricing/": standard(
             "Free and Pro",
-            """<h2>Free</h2><p>Planned open-source local beta with all rules, CLI, TUI, VS Code and MCP. The local build supports reviewed provider requests with your own key. Compatible endpoints are experimental. [[BETA.7 BETA.3 M2.8 M2.3 M1.7 BETA.2]]</p><a class="jump" href="/roslens/install/">Read the quickstart ↗</a>
+            """<h2>Free</h2><p>Planned open-source local beta with all rules, CLI, TUI, VS Code and MCP. The local build supports reviewed provider requests with your own key. Compatible endpoints are experimental. [[BETA.7 BETA.3 M2.8 M2.3 M1.7 BETA.2]]</p><a class="jump" href="/kbeacon/install/">Read the quickstart ↗</a>
     <h2>Pro</h2><p>Interest list only. We’re exploring hosted model credits, team workspaces, shared reports and history, with SSO and audit logs later. No paid plan is available. [[BETA.3]]</p>"""
             + signup("pro")
             + '<p>Evaluating for a team? <a href="/contact/">Talk to us →</a></p>',
@@ -227,16 +232,22 @@ def product(output):
 
 
 def company():
+    stage = arm_stage(build.home("")).replace('fetchpriority="high"', 'loading="lazy"')
+    joint = '<img class="joint" src="/assets/joint.svg" width="920" height="680" alt="Concept illustration of a robotic joint with a glowing encoder ring">'
     return {
-        "": ("Kinetra", template("company", dashboard=capture("findings"))),
+        "": (
+            "Kinetra",
+            template(
+                "company", dashboard=capture("findings"), stage=stage, joint=joint
+            ),
+        ),
         "kinex/": standard(
             "KINEX 01 — in development",
-            '<div class="redaction" aria-hidden="true"></div>[[BETA.3]]'
-            + signup("kinex"),
+            f'<div class="kinex-teaser">{joint}<div><p class="label">Augmentation [[BETA.3]]</p>{signup("kinex")}</div></div>',
         ),
-        "roslens/": standard(
-            "RosLens",
-            '<p>Investigate a silent ROS 2 topic. [[M0.4]]</p><a class="jump" href="@product/roslens/">Trace the fault ↗</a>',
+        "kbeacon/": standard(
+            "KBeacon",
+            '<p>Investigate a silent ROS 2 topic. [[M0.4]]</p><a class="jump" href="@product/kbeacon/">Trace the fault ↗</a>',
         ),
     }
 
@@ -249,7 +260,7 @@ def render(brand, addresses, release):
     dest = OUT / brand
     base = addresses[brand]
     company_page = brand == "company"
-    brandname = "Kinetra" if company_page else "RosLens"
+    brandname = "Kinetra" if company_page else build.PRODUCT_NAME
     assets = dest / "assets"
     assets.mkdir(parents=True)
     for item in [
@@ -260,7 +271,9 @@ def render(brand, addresses, release):
         "site.js",
         "draft.mjs",
         "favicon.png",
-    ] + ([] if company_page else ["manipulator.png", "manipulator-704.png"]):
+        "manipulator.png",
+        "manipulator-704.png",
+    ] + (["joint.svg"] if company_page else []):
         shutil.copy(ROOT / "assets" / item, assets / item)
     for item in ["launch.js", "launch.css"]:
         shutil.copy(SOURCE / item, assets / item)
@@ -278,7 +291,7 @@ def render(brand, addresses, release):
         "Contact": "/contact/",
         "Notes": "/notes/",
         "Press": "/press/",
-        "Updates": "@product/roslens/install/#roslens-updates",
+        "Updates": "@product/kbeacon/install/#kbeacon-updates",
         "Changelog": "@product/changelog/",
         "Security": "/security/",
         "Privacy": "/privacy/",
@@ -289,7 +302,7 @@ def render(brand, addresses, release):
     urls = []
     for route, (title, body) in pages.items():
         canonical = (
-            base + "/" + ("" if not company_page and route == "roslens/" else route)
+            base + "/" + ("" if not company_page and route == "kbeacon/" else route)
         )
         description = (
             "Extending what a person can do in the physical world."
@@ -308,11 +321,11 @@ def render(brand, addresses, release):
         )
         if release:
             meta += f'<meta property="og:image" content="{og}"><meta property="og:url" content="{canonical}">'
-        if not company_page and route in {"", "roslens/"}:
+        if not company_page and route in {"", "kbeacon/"}:
             data = {
                 "@context": "https://schema.org",
                 "@type": "SoftwareApplication",
-                "name": "RosLens",
+                "name": "KBeacon",
                 "applicationCategory": "DeveloperApplication",
                 "operatingSystem": "Linux",
                 "description": description,
@@ -334,7 +347,7 @@ def render(brand, addresses, release):
             links=anchors(links),
         )
         document = document.replace("evidence.html#", "/evidence/#").replace(
-            "{{product}}", "RosLens"
+            "{{product}}", "KBeacon"
         )
         for key, address in addresses.items():
             document = document.replace(
@@ -367,12 +380,15 @@ def render(brand, addresses, release):
         + "\n".join(
             f"- [{title}]({base}/{route})"
             for route, (title, _) in pages.items()
-            if route not in {"404/", "roslens/"}
+            if route not in {"404/", "kbeacon/"}
         )
         + "\n"
     )
+    redirects = "/roslens /kbeacon/ 301\n/roslens/ /kbeacon/ 301\n"
     if not company_page:
-        subprocess.run(["node", "launch/hero.mjs", str(dest)], cwd=ROOT, check=True)
+        redirects += "/roslens/install /kbeacon/install/ 301\n/roslens/install/ /kbeacon/install/ 301\n"
+    (dest / "_redirects").write_text(redirects)
+    subprocess.run(["node", "launch/hero.mjs", str(dest)], cwd=ROOT, check=True)
     check_output(dest)
 
 
@@ -391,7 +407,10 @@ def verify(addresses):
                 files.add(url)
                 if path.suffix == ".html":
                     parser = Page()
-                    parser.feed(path.read_text())
+                    document = path.read_text()
+                    if "roslens" in document.casefold():
+                        raise ValueError(f"Retired product name in {url}")
+                    parser.feed(document)
                     if parser.headings != 1:
                         raise ValueError(url)
                     pages[url] = parser

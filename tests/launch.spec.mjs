@@ -145,3 +145,29 @@ test("script-free comparison, commands and poster", async ({ browser }) => {
   ).toBeVisible();
   await context.close();
 });
+
+test("Kinetra shows the arm in the mission and the joint on both Kinex surfaces", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("http://127.0.0.1:4173/#mission");
+  await expect(page.locator("#mission .poster")).toBeVisible();
+  await expect(page.locator("#mission [data-scan]")).toBeVisible();
+  await expect(page.locator("#instruments h2")).toHaveText("KBeacon");
+  await expect(page.locator("#next .joint")).toHaveJSProperty(
+    "naturalWidth",
+    920,
+  );
+  await page.getByRole("link", { name: "Kinex 01", exact: true }).click();
+  await expect(page.locator(".kinex-teaser .joint")).toHaveJSProperty(
+    "naturalWidth",
+    920,
+  );
+  await page.goto("http://127.0.0.1:4174/kbeacon/");
+  await expect(page).toHaveTitle(/KBeacon/);
+  await page.getByRole("link", { name: "Install", exact: true }).click();
+  await expect(page).toHaveURL(/\/kbeacon\/install\/$/);
+  await expect(page.locator('input[name="list"]')).toHaveValue(
+    "kbeacon-updates",
+  );
+});

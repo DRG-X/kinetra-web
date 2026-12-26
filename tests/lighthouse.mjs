@@ -38,7 +38,7 @@ if (server)
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = server
   ? "http://127.0.0.1:" + server.address().port
-  : "https://roslens.test";
+  : "https://kbeacon.test";
 const types = new Map([
   [".html", "text/html"],
   [".css", "text/css"],

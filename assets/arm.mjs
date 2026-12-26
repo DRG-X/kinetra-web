@@ -1,4 +1,6 @@
 // Rotational profiles in model space. Each part gets its own rigid transform.
+// Mount the tool on the front face of the forearm so it can swing across the links.
+const toolDepth = 165;
 const TAU = 2 * Math.PI;
 const { sin, cos, hypot } = Math;
 const black = 49, rubber = 21, steel = 142, ceramic = 224, orange = -1;
@@ -124,13 +126,13 @@ export function createArm() {
   link(52, 418, 49);
   motor(72, -103, 131, black);
   finish();
-  turn([0, 0, -17], up, [
+  turn([0, 0, toolDepth], up, [
     [0, 48], [60, 48, black], [66, 44, steel], [72, 44, black],
     [77, 44, orange], [79, 44, rubber], [83, 43, steel], [137, 40, ceramic],
     [142, 40, steel], [145, 39, black], [172, 38, black],
   ]);
-  motor(58, -68, 124, black);
-  hose([30, 0, 0], [102, 52, -40], [24, 158, -20], 6);
+  motor(58, -12, toolDepth + 58, black);
+  hose([30, 0, toolDepth], [102, 52, toolDepth - 40], [24, 158, toolDepth - 20], 6);
   finish();
   turn([0, 0, 0], up, [
     [0, 42], [44, 42, black], [48, 39, steel], [58, 39, black],
@@ -148,7 +150,7 @@ export function createArm() {
   for (const side of [-1, 1]) {
     turn([0, 0, 0], up, [
       [0, 12], [17, 12, black], [19, 11, steel], [25, 11, black], [26, 10, steel],
-      [44, 10, steel], [55, 9, black], [78, 7, black], [87, 7, rubber], [88, 0, black],
+      [44, 10, ceramic], [55, 9, steel], [74, 8, ceramic], [78, 7, orange], [87, 7, rubber], [88, 0, black],
     ], 4);
     turn([0, 80, 0], [-side, 0, 0], [[0, 8], [13, 8, black], [15, 9, steel], [20, 9, rubber], [20, 0, black]], 4);
     turn([0, 14, 0], front, [[11, 5], [14, 5, steel], [14, 0, black]], 6);
@@ -157,17 +159,49 @@ export function createArm() {
   return parts;
 }
 
-// Forward kinematics. Each transform contains x, y, z and local axis rotation.
-export function pose(time) {
-  const { sin, cos } = Math;
+// Undo the orthographic projection at the jaw plane.
+// The camera tilts around X after orbiting Y, just as in the vertex shader.
+export function aim(u, v, camera) {
+  const x = (880 * u - 506 - toolDepth * sin(camera)) / cos(camera);
+  const y = (760 * (0.91 - v) - 0.23770 * (sin(camera) * x - toolDepth * cos(camera))) / 0.97134;
+
+  // Keep the wrist clear of the base. Far targets extend the tool along
+  // their bearing. Inside its reach, bend the wrist to meet the cursor.
+  const wx = -185 - 22 * Math.tanh((x + 185) / 390);
+  const wy = 350 - 68 * Math.tanh((y - 350) / 300);
+  const reach = hypot(wx, wy - 158);
+  const bearing = Math.atan2(-wx, wy - 158);
+  const shoulder = bearing - triangle(444, 418, reach);
+  const elbow = bearing + triangle(418, 444, reach);
+
+  const dx = x - wx, dy = y - wy;
+  const distance = Math.max(125, hypot(dx, dy));
+  const direction = Math.atan2(-dx, dy);
+  const wrist = direction - triangle(165, 204, distance);
+  // For close targets, limit the bend and point from the actual palm position.
+  const tool = Math.atan2(-dx - 165 * sin(wrist), dy - 165 * cos(wrist));
+  return [shoulder, elbow, wrist, tool];
+}
+
+function triangle(link, opposite, distance) {
+  const ratio = (link * link + distance * distance - opposite * opposite) / (2 * link * distance);
+  return Math.acos(Math.max(-1, Math.min(1, ratio)));
+}
+
+function idle(time) {
+  return [-0.49 + 0.045 * sin(time * 0.49), 1.74 + 0.13 * sin(time * 0.49),
+    2.26 + 0.07 * sin(time * 0.87), 2.69 - 0.115 * sin(time * 0.73)];
+}
+
+export function pose(time, angles = idle(time)) {
   function child([x, y, z, angle], length, offset, rotation) {
     return [x - sin(angle) * length, y + cos(angle) * length, z + offset, rotation];
   }
-  const shoulder = [0, 158, 0, -0.49 + 0.045 * sin(time * 0.49)];
-  const elbow = child(shoulder, 444, 0, 1.74 + 0.13 * sin(time * 0.49));
-  const wrist = child(elbow, 418, 0, 2.26 + 0.07 * sin(time * 0.87));
-  const angle = 2.69 - 0.115 * sin(time * 0.73);
-  const palm = child(wrist, 165, -17, angle);
+  const shoulder = [0, 158, 0, angles[0]];
+  const elbow = child(shoulder, 444, 0, angles[1]);
+  const wrist = child(elbow, 418, 0, angles[2]);
+  const angle = angles[3];
+  const palm = child(wrist, 165, toolDepth, angle);
   const grip = child(palm, 124, 0, angle - Math.PI / 2);
   const spread = 38 + 7 * sin(time);
   return [
@@ -270,9 +304,8 @@ function renderer(gl) {
   for (const location of attributes) gl.enableVertexAttribArray(location);
   const [joint, camera, sweep, edges] = ['joint', 'camera', 'sweep', 'edges'].map(name =>
     gl.getUniformLocation(program, name));
-  return (time, orbit, scan) => {
-    const angle = 0.48 + orbit + sin(time * 0.34) * 0.095;
-    const transforms = pose(time);
+  return (time, angle, scan, joints) => {
+    const transforms = pose(time, joints);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform2f(camera, cos(angle), sin(angle));
@@ -299,11 +332,16 @@ function renderer(gl) {
   };
 }
 
+function smooth(current, goal, dt) {
+  return current + (goal - current) * (1 - Math.exp(-12 * dt));
+}
+
 export function mountArm(stage, motion, setPaused) {
   const canvas = stage.querySelector('canvas');
   const toggle = stage.querySelector('[data-scan]');
   let gl, draw;
-  let time = 0, orbit = 0, target = 0, scan = 0, wire = 0;
+  let time = 0, scan = 0, wire = 0, pointer;
+  const joints = idle(0);
   let visible = false, frame = 0, last = 0;
   let limit = 1440, slowFrames = 0;
   function initialize(automatic) {
@@ -339,8 +377,19 @@ export function mountArm(stage, motion, setPaused) {
     if (!motion.paused) time += dt;
     const step = dt * 1.65;
     scan = motion.paused ? wire : scan + Math.max(-step, Math.min(step, wire - scan));
-    orbit = motion.paused ? target : orbit + (target - orbit) * (1 - Math.exp(-5 * dt));
-    draw(time, orbit, scan);
+    const camera = 0.48;
+    if (!motion.paused) {
+      const bounds = canvas.getBoundingClientRect();
+      const goals = pointer
+        ? aim((pointer.x - bounds.left) / bounds.width, (pointer.y - bounds.top) / bounds.height, camera)
+        : idle(time);
+      joints.forEach((angle, i) => {
+        // Take the shorter path across the angle wrap when crossing the wrist.
+        const delta = goals[i] - angle;
+        joints[i] = smooth(angle, angle + Math.atan2(sin(delta), cos(delta)), dt);
+      });
+    }
+    draw(time, camera, scan, joints);
     stage.classList.add('rendered');
     if (!motion.paused) request();
   }
@@ -359,11 +408,13 @@ export function mountArm(stage, motion, setPaused) {
     stage.classList.toggle('scanning', Boolean(wire));
     request();
   });
-  canvas.addEventListener('pointermove', event => {
-    if (motion.paused || event.pointerType !== 'mouse') return;
-    target = (event.offsetX / canvas.clientWidth - 0.5) * 0.44;
-  });
-  canvas.addEventListener('pointerleave', () => { target = 0; });
+  window.addEventListener('pointermove', event => {
+    if (!visible || motion.paused || event.pointerType === 'touch') return;
+    pointer = { x: event.clientX, y: event.clientY };
+  }, { passive: true });
+  const release = () => { pointer = null; };
+  document.documentElement.addEventListener('pointerleave', release);
+  window.addEventListener('blur', release);
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     draw = null;
@@ -374,22 +425,25 @@ export function mountArm(stage, motion, setPaused) {
     request();
   });
   motion.addEventListener('change', () => {
+    release();
     if (!motion.paused) initialize(false);
     request();
   });
   // Let the browser present the poster and text before allocating mesh buffers.
   const start = () => {
-    if (!motion.paused && !gl) {
+    if (visible && !motion.paused && !gl) {
       initialize(true);
       request();
     }
   };
-  if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 1200 });
-  else requestAnimationFrame(start);
   document.addEventListener('visibilitychange', request);
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible) resize();
+    if (!visible) return release();
+    resize();
+    if (gl || motion.paused) return;
+    if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 1200 });
+    else requestAnimationFrame(start);
   }).observe(stage);
 }

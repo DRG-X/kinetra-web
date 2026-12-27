@@ -10,7 +10,7 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage();
   const source = await readFile("launch/particles.mjs", "utf8");
-  const image = await page.evaluate(async (source) => {
+  const images = await page.evaluate(async (source) => {
     const module = URL.createObjectURL(
       new Blob([source], { type: "text/javascript" }),
     );
@@ -25,12 +25,22 @@ try {
     context.fillStyle = "#f4f5f7";
     context.fillRect(0, 0, 1200, 1200);
     context.drawImage(canvas, 0, 0);
-    return output.toDataURL("image/webp", 0.88);
+    const mobile = document.createElement("canvas");
+    mobile.width = mobile.height = 720;
+    const mobileContext = mobile.getContext("2d");
+    mobileContext.imageSmoothingQuality = "high";
+    mobileContext.drawImage(output, 0, 0, 720, 720);
+    return {
+      "field.webp": output.toDataURL("image/webp", 0.88),
+      "field-720.webp": mobile.toDataURL("image/webp", 0.76),
+    };
   }, source);
-  await writeFile(
-    "launch/field.webp",
-    Buffer.from(image.split(",")[1], "base64"),
-  );
+  for (const [name, image] of Object.entries(images)) {
+    await writeFile(
+      `launch/${name}`,
+      Buffer.from(image.split(",")[1], "base64"),
+    );
+  }
 } finally {
   await browser.close();
 }

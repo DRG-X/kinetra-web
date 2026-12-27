@@ -240,6 +240,10 @@ test("the company paints its poster before starting the particle renderer", asyn
   const canvas = page.locator(".field canvas");
   const poster = page.locator(".field img");
   await expect(poster).toBeVisible();
+  await expect(poster).toHaveJSProperty(
+    "currentSrc",
+    "http://127.0.0.1:4173/assets/field.webp",
+  );
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(() => resolve())),
   );
@@ -255,7 +259,12 @@ test("the story works without WebGL on touch screens", async ({ page }) => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
   await page.goto("http://127.0.0.1:4173/");
-  await expect(page.locator(".field img")).toBeVisible();
+  const poster = page.locator(".field img");
+  await expect(poster).toBeVisible();
+  await expect(poster).toHaveJSProperty(
+    "currentSrc",
+    "http://127.0.0.1:4173/assets/field-720.webp",
+  );
   await page.locator(".advance").click();
   await expect(page.locator(".stage")).toHaveClass(/static-model/);
   await expect(page.locator(".stage .poster")).toBeInViewport();

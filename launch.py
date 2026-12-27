@@ -340,7 +340,7 @@ def render(brand, addresses, public, output):
     ] + (["joint.svg"] if company_page else []):
         shutil.copy(ROOT / "assets" / item, assets / item)
     if company_page:
-        for item in ["sequence.css", "field.webp"]:
+        for item in ["sequence.css", "field.webp", "field-720.webp"]:
             shutil.copy(SOURCE / item, assets / item)
     for item in ["launch.css", "react-bits-license.txt"]:
         shutil.copy(SOURCE / item, assets / item)

@@ -34,7 +34,7 @@ function float(message, progress) {
   });
 }
 
-let running = false,
+let running = story.classList.contains("rolling"),
   phase = 0,
   frame = 0,
   last = 0,

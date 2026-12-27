@@ -17,23 +17,22 @@ const { default: lighthouse } = await import(
 const puppeteer = requireTool("puppeteer-core");
 const root = resolve(directory);
 // Lighthouse reads robots.txt via CDP outside page interception. Serve the
-// exact generated file on ephemeral loopback for the dual-origin build.
+// exact generated file on ephemeral loopback for release builds.
 const robots = await readFile(resolve(root, "robots.txt")).catch(() => null);
 const headers = await readFile(resolve(root, "_headers"), "utf8").catch(
   () => null,
 );
-const server =
-  headers && robots
-    ? createServer((request, response) => {
-        if (request.url === "/robots.txt") {
-          response.writeHead(200, { "Content-Type": "text/plain" });
-          response.end(robots);
-        } else {
-          response.writeHead(404);
-          response.end();
-        }
-      })
-    : null;
+const server = robots
+  ? createServer((request, response) => {
+      if (request.url === "/robots.txt") {
+        response.writeHead(200, { "Content-Type": "text/plain" });
+        response.end(robots);
+      } else {
+        response.writeHead(404);
+        response.end();
+      }
+    })
+  : null;
 if (server)
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = server
@@ -133,12 +132,24 @@ try {
           ].map((id) => [id, lhr.audits[id]?.displayValue]),
         ),
         warnings: lhr.runWarnings,
+        diagnostics: Object.fromEntries(
+          [
+            "cls-culprits-insight",
+            "lcp-breakdown-insight",
+            "lcp-discovery-insight",
+            "robots-txt",
+          ]
+            .filter(
+              (id) => lhr.audits[id]?.score !== 1 && lhr.audits[id]?.details,
+            )
+            .map((id) => [id, lhr.audits[id].details.items?.slice(0, 4)]),
+        ),
       },
       null,
       2,
     ),
   );
-  if (server) {
+  if (headers) {
     for (const [name, category] of Object.entries(lhr.categories)) {
       if (Math.round(100 * category.score) < (name === "performance" ? 90 : 95))
         process.exitCode = 1;

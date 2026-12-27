@@ -362,6 +362,10 @@
   left: 50%;
   translate: -50% -50%;
 }
+.rolling .stage,
+.rolling .message {
+  opacity: 0;
+}
 .rolling .mechanics,
 .rolling .reach {
   pointer-events: none;

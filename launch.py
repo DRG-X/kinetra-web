@@ -340,7 +340,12 @@ def render(brand, addresses, public, output):
     ] + (["joint.svg"] if company_page else []):
         shutil.copy(ROOT / "assets" / item, assets / item)
     if company_page:
-        for item in ["sequence.css", "field.webp", "field-720.webp"]:
+        for item in [
+            "sequence.css",
+            "sequence-layout.js",
+            "field.webp",
+            "field-720.webp",
+        ]:
             shutil.copy(SOURCE / item, assets / item)
     for item in ["launch.css", "react-bits-license.txt"]:
         shutil.copy(SOURCE / item, assets / item)
@@ -414,7 +419,7 @@ def render(brand, addresses, public, output):
         document = template(
             "layout",
             opening=opening,
-            sequence='<link rel="stylesheet" href="/assets/sequence.css"><script type="module" src="/assets/sequence.mjs"></script>'
+            sequence='<link rel="preload" as="image" href="/assets/field-720.webp" media="(max-aspect-ratio: 1/1), (max-width: 700px)" fetchpriority="high"><link rel="stylesheet" href="/assets/sequence.css"><script type="module" src="/assets/sequence.mjs"></script>'
             if opening
             else "",
             motion=""

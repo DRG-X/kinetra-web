@@ -253,6 +253,32 @@ test("the company paints its poster before starting the particle renderer", asyn
   await expect(poster).toBeVisible();
 });
 
+test("the company reserves the opening layout before its animation downloads", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let releaseModule;
+  const waitForLayout = new Promise((resolve) => (releaseModule = resolve));
+  await page.route("**/sequence.mjs", async (route) => {
+    await waitForLayout;
+    await route.fallback();
+  });
+  try {
+    await page.goto("http://127.0.0.1:4173/", { waitUntil: "commit" });
+    await expect(page.locator("#mission")).toHaveClass(/rolling/);
+    const opening = page.locator(".intro");
+    await expect(
+      opening.getByRole("heading", { name: "Kinatrel" }),
+    ).toBeVisible();
+    const start = await opening.boundingBox();
+    releaseModule();
+    await page.waitForLoadState("load");
+    expect(await opening.boundingBox()).toEqual(start);
+  } finally {
+    releaseModule();
+  }
+});
+
 test("the story works without WebGL on touch screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
